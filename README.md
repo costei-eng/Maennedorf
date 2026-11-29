@@ -1,1 +1,30 @@
-# Maennedorf
+# Gartenstudio Männedorf – Vermietungs-Website
+
+Schlanke, statische Seite (HTML/CSS/JS, ohne Build), fürs Handy gestaltet.
+
+| Datei | Zweck |
+|---|---|
+| `config.js` | **Alle Angaben, die Bertram pflegt:** Kontakt-Mail, Buchungslinks, Preishinweise, Fotoliste |
+| `index.html` | Texte der Seite (Beschreibung, Ausstattung, Lage) |
+| `assets/style.css` | Farben/Schrift im Stil von aava.ch (oben in `:root`) |
+| `fotos/` | Bilder, Anleitung in `fotos/LIESMICH.md` |
+| `belegung.json` | belegte Nächte, wird automatisch geschrieben |
+| `scripts/ical_to_json.py` + `.github/workflows/belegung.yml` | holt alle 3 h die Belegung aus Airbnb/Booking (iCal) |
+
+## Online stellen (GitHub Pages, gratis)
+1. Pull Request mergen.
+2. Settings → Pages → «Deploy from a branch» → `main` / `/ (root)` → Save.
+3. Nach 1–2 Min.: `https://costei-eng.github.io/Maennedorf/`
+   (Hinweis: GitHub Pages im Gratis-Konto braucht ein **öffentliches** Repo.)
+
+## Belegungskalender verbinden
+1. iCal-Link holen: Airbnb-App → Kalender → Verfügbarkeit → «Kalender exportieren»;
+   Booking Extranet → Tarife & Verfügbarkeit → Kalender synchronisieren → Export-Link.
+2. GitHub → Settings → Secrets and variables → Actions → «New repository secret»:
+   `ICAL_AIRBNB` und `ICAL_BOOKING`.
+3. Actions → «Belegung aktualisieren» → «Run workflow». Danach läuft es alle 3 Stunden.
+
+Gespeichert werden nur belegte Daten, keine Gastnamen. Die iCal-Links bleiben geheim (Secrets).
+
+## Lokal ansehen
+`python3 -m http.server` und http://localhost:8000 öffnen.

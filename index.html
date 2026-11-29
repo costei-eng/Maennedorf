@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gartenstudio Männedorf</title>
+  <meta name="description" content="Ruhiges Gartenstudio nahe Zürichsee in Männedorf, 17 Minuten mit der S-Bahn nach Zürich. Für 1–2 Gäste.">
+  <meta name="theme-color" content="#7f715c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Männedorf am Zürichsee</p>
+    <h1>Ruhiges Gartenstudio nahe See</h1>
+    <p class="lead">17 Minuten mit der S-Bahn nach Zürich · für 1–2 Gäste</p>
+    <div class="cta-row">
+      <a class="btn" href="#anfrage">Anfrage senden</a>
+      <a class="btn btn-ghost" href="#belegung">Belegung ansehen</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Abschnitte">
+  <a href="#fotos">Fotos</a>
+  <a href="#wohnung">Studio</a>
+  <a href="#preise" data-needs="preise">Preise</a>
+  <a href="#belegung">Belegung</a>
+  <a href="#anfrage">Anfrage</a>
+</nav>
+
+<main>
+
+  <section id="fotos">
+    <h2>Fotos</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="wohnung">
+    <h2>Das Studio</h2>
+    <p>Gemütliches, modernes Studio im Untergeschoss eines ruhigen Minergie-Passivhauses.
+      Das grosse Fenster liegt erhöht und gibt den Blick in den Garten frei – das Studio ist
+      deshalb ruhig und eher gedämpft hell. Im Garten mit Sicht auf den Zürichsee können Sie entspannen.</p>
+
+    <ul class="facts">
+      <li>1–2 Gäste</li>
+      <li>30 m²</li>
+      <li>Doppelbett 180×200</li>
+      <li>Bad mit Dusche/WC</li>
+      <li>Reservierter Parkplatz</li>
+      <li>Lift, privater Eingang</li>
+    </ul>
+
+    <h3>Ausstattung</h3>
+    <p class="chips">
+      <span>WLAN</span><span>Arbeitsplatz</span><span>TV</span><span>Sofa</span>
+      <span>Nespresso</span><span>Wasserkocher</span><span>Kühlschrank</span>
+      <span>Fussbodenheizung</span><span>Parkett</span><span>Föhn</span><span>Handtücher</span>
+      <span>Garten mit Sitzplatz</span><span>Tischtennis</span>
+    </p>
+    <p class="note">Keine Küche bzw. Kochgelegenheit. Rauchverbot im ganzen Haus, keine Haustiere.</p>
+
+    <h3>Lage</h3>
+    <ul class="list">
+      <li>Zu Fuss 2 Min. zum Bus, 10 Min. zur S-Bahn, 8 Min. zum See</li>
+      <li>S-Bahn nach Zürich in 17 Min. – ideal für Städtetrips, Geschäftsreisen und längere Aufenthalte</li>
+      <li>Bäckerei mit Café in der Nähe, auch am Wochenende offen</li>
+      <li>Ausflüge: Zürichsee, Pfannenstiel (Wandern, Velo), Panoramaweg, Boldern</li>
+    </ul>
+    <p class="note">Die genaue Adresse erhalten Sie mit der Buchungsbestätigung.</p>
+
+    <h3>Gastgeber</h3>
+    <p>Wir beraten Sie gerne zu Ausflügen in der Umgebung und sprechen Deutsch, Englisch und Italienisch.</p>
+  </section>
+
+  <section id="preise" data-needs="preise">
+    <h2>Preise</h2>
+    <ul class="prices" id="price-list"></ul>
+    <a class="btn btn-block" href="#anfrage">Bestpreis anfragen</a>
+  </section>
+
+  <section id="belegung">
+    <h2>Belegung</h2>
+    <div class="legend"><span class="dot dot-free"></span>frei <span class="dot dot-busy"></span>belegt</div>
+    <div class="cal-nav">
+      <button type="button" id="cal-prev" aria-label="Frühere Monate">‹</button>
+      <span id="cal-stand" class="note"></span>
+      <button type="button" id="cal-next" aria-label="Spätere Monate">›</button>
+    </div>
+    <div class="calendar" id="calendar"></div>
+    <p class="placeholder" id="cal-placeholder" hidden>
+      Der Belegungskalender wird gerade verbunden. Bis dahin zeigt er alle Tage als frei;
+      die aktuelle Verfügbarkeit sehen Sie auf Airbnb.
+    </p>
+  </section>
+
+  <section id="anfrage">
+    <h2>Anfrage</h2>
+    <form id="form" novalidate>
+      <div class="row">
+        <label>Anreise<input type="date" name="von" required></label>
+        <label>Abreise<input type="date" name="bis" required></label>
+      </div>
+      <label>Gäste
+        <select name="gaeste"><option>1</option><option selected>2</option></select>
+      </label>
+      <label>Name<input type="text" name="name" autocomplete="name" required></label>
+      <label>Nachricht (optional)<textarea name="text" rows="3"></textarea></label>
+      <p class="form-msg" id="form-msg" role="status"></p>
+      <button class="btn btn-block" type="submit">Anfrage per E-Mail öffnen</button>
+    </form>
+    <div class="platforms" id="platforms"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Gartenstudio Männedorf · Rauchfreies Haus</p>
+</footer>
+
+<dialog id="lightbox">
+  <img alt="">
+  <p class="lb-caption"></p>
+  <form method="dialog"><button class="lb-close" aria-label="Schliessen">✕</button></form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
