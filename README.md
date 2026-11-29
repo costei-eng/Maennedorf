@@ -4,9 +4,9 @@ Schlanke, statische Seite (HTML/CSS/JS, ohne Build), fürs Handy gestaltet.
 
 | Datei | Zweck |
 |---|---|
-| `config.js` | **Alle Angaben, die Bertram pflegt:** Kontakt-Mail, Buchungslinks, Preise, Fotoliste |
+| `config.js` | **Alle Angaben, die Bertram pflegt:** Kontakt-Mail, Buchungslinks, Preishinweise, Fotoliste |
 | `index.html` | Texte der Seite (Beschreibung, Ausstattung, Lage) |
-| `assets/style.css` | Farben/Schrift (oben in `:root`) |
+| `assets/style.css` | Farben/Schrift im Stil von aava.ch (oben in `:root`) |
 | `fotos/` | Bilder, Anleitung in `fotos/LIESMICH.md` |
 | `belegung.json` | belegte Nächte, wird automatisch geschrieben |
 | `scripts/ical_to_json.py` + `.github/workflows/belegung.yml` | holt alle 3 h die Belegung aus Airbnb/Booking (iCal) |

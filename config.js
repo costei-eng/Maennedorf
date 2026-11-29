@@ -6,25 +6,22 @@
  * ============================================================
  */
 window.SITE_CONFIG = {
-  // Kontakt für Anfragen. Leer lassen = Formular zeigt Hinweis «Kontakt folgt».
-  // PLATZHALTER: Adresse für Anfragen (öffentlich sichtbar!)
-  kontaktEmail: "",
+  // Kontakt für Anfragen (öffentlich sichtbar)
+  kontaktEmail: "costei@gmx.ch",
 
   // Buchungs-Links (öffnen am Handy direkt die App)
   airbnbUrl: "https://www.airbnb.ch/rooms/1611794",
-  // PLATZHALTER: Link zum Booking.com-Inserat
-  bookingUrl: "",
+  bookingUrl: "https://www.booking.com/searchresults.de.html?city=-2553034&highlighted_hotels=17700995",
 
-  // Preise (Stand Booking-Soll 24.11.2026). Leer lassen = Preisblock ausblenden.
+  // Preise: auf Anfrage (Entscheid 29.11.2026). Keine Beträge auf der Seite.
   preise: {
-    stand: "November 2026",
-    nachtSoDo: 120,
-    nachtFrSa: 130,
-    reinigung: 70,
+    hinweise: [
+      "Preise auf Anfrage.",
+      "Bestpreis bei Direktbuchung: rund 10 % günstiger als auf Airbnb und Booking.com.",
+      "Übernachtungssteuer inklusive."
+    ],
     minNaechte: 2,
-    maxNaechte: 30,
-    rabattWoche: 15,
-    rabattMonat: 30
+    maxNaechte: 30
   },
 
   // Fotos: Dateien in den Ordner /fotos hochladen und hier eintragen.

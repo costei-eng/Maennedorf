@@ -38,19 +38,9 @@
 
   /* ---------- Preise ---------- */
   var P = C.preise;
-  if (P && P.nachtSoDo) {
-    var rows = [
-      ["Nacht So–Do (1–2 Pers.)", "CHF " + P.nachtSoDo],
-      ["Nacht Fr/Sa (1–2 Pers.)", "CHF " + P.nachtFrSa],
-      ["Endreinigung (einmalig)", "CHF " + P.reinigung],
-      ["Rabatt ab 7 Nächten", P.rabattWoche + " %"],
-      ["Rabatt ab 28 Nächten", P.rabattMonat + " %"],
-      ["Aufenthalt", P.minNaechte + "–" + P.maxNaechte + " Nächte"]
-    ];
-    $("#price-table").innerHTML = rows.map(function (r) {
-      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>";
-    }).join("");
-    $("#price-note").textContent = "Stand " + P.stand + ". Den verbindlichen Preis bestätigen wir mit der Antwort auf Ihre Anfrage.";
+  if (P && P.hinweise && P.hinweise.length) {
+    var ul = $("#price-list");
+    P.hinweise.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
   } else {
     document.querySelectorAll('[data-needs="preise"]').forEach(function (el) { el.hidden = true; });
   }
