@@ -63,6 +63,7 @@ section:last-child { border-bottom: 0; }
   border: 2px dashed var(--c-ph); border-radius: 8px; color: var(--c-ph); font-size: .85rem; background: #fff8e6;
 }
 .gallery > :first-child { grid-column: 1 / -1; }
+@media (max-width: 599px) { .gallery > :last-child:nth-child(even) { grid-column: 1 / -1; } }
 @media (min-width: 600px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
 
 .facts { list-style: none; padding: 0; margin: 0 0 1em; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

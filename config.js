@@ -29,8 +29,15 @@ window.SITE_CONFIG = {
 
   // Fotos: Dateien in den Ordner /fotos hochladen und hier eintragen.
   // Erstes Foto = Titelbild. Reihenfolge = Reihenfolge in der Galerie.
-  // PLATZHALTER: noch keine Fotos im Repo
+  // Quelle: Airbnb-Shooting 2018 (OneDrive), verkleinert, ohne GPS-Daten.
   fotos: [
-    // { datei: "fotos/01_studio.jpg", text: "Wohn-Schlafzimmer mit Gartenfenster" },
+    { datei: "fotos/01_studio.jpg", text: "Wohn-Schlafzimmer mit Doppelbett 180×200" },
+    { datei: "fotos/02_wohnraum.jpg", text: "Sitzecke mit TV und Fenster zum Garten" },
+    { datei: "fotos/03_sitzecke.jpg", text: "Sofa, Sitzecke und Einbauschränke" },
+    { datei: "fotos/04_sofa.jpg", text: "Sofa und Tisch, Blick zum Eingang" },
+    { datei: "fotos/05_eingang.jpg", text: "Eingang mit Garderobe" },
+    { datei: "fotos/06_dusche.jpg", text: "Ebenerdige Dusche" },
+    { datei: "fotos/07_bad.jpg", text: "Bad mit Lavabo und WC" },
+    { datei: "fotos/08_zugang_seesicht.jpg", text: "Zugang durch den Garten mit Sicht auf den Zürichsee" },
   ]
 };
