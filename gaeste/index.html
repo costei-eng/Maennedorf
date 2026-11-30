@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7f715c">
+<title>Gästebuch Gartenstudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Online-Gästebuch Gartenstudio Männedorf. Stil wie die Hauptseite (aava.ch). iOS-15-tauglich. */
+:root{--accent:#7f715c;--sand:#a8977b;--chip:#eceae5;--text:#3f4245;--head:#111518;--muted:#6f7275;--bg:#f4f4f5;--card:#fff;--line:#e2e2e4;--red:#9b3b2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.55 Inter,-apple-system,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Cardo,Georgia,serif;font-weight:400;color:var(--head);line-height:1.15;margin:0}
+header{background:var(--accent);color:#fff;padding:20px 16px 26px}
+header h1{color:#fff;font-size:clamp(28px,8vw,40px);margin-top:14px}
+header p{margin:8px 0 0;opacity:.92;max-width:36em}
+.langs{display:flex;justify-content:flex-end}
+.langs button{background:rgba(255,255,255,.9);color:var(--accent);border:0;min-width:46px;min-height:42px;margin-left:6px;font:600 14px Inter,sans-serif;cursor:pointer}
+.langs button.on{background:var(--head);color:#fff}
+nav{position:sticky;top:0;z-index:3;display:flex;overflow-x:auto;gap:4px;padding:8px 12px;background:rgba(244,244,245,.96);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav a{flex:none;padding:7px 12px;color:var(--text);text-decoration:none;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:0 16px 24px}
+section{padding:26px 0 6px}
+section h2{font-size:28px;margin-bottom:12px}
+.cards{display:grid;gap:12px}
+@media (min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+.c{background:var(--card);border-left:3px solid var(--sand);padding:14px 16px}
+.c h3{font-size:20px;margin-bottom:4px}
+.c p{margin:0}
+.c ol{margin:4px 0 0;padding-left:20px}
+.links a,.lockf button{display:inline-block;margin:10px 10px 0 0;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;min-height:44px;border:0;font-size:15px;cursor:pointer}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sos a{background:var(--red);color:#fff;text-decoration:none;text-align:center;padding:10px 4px}
+.sos b{display:block;font:700 26px Cardo,serif}
+.lockf{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px}
+.lockf input{flex:1 1 160px;font:inherit;padding:11px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:10px 10px 0 0;min-height:44px}
+.err{color:var(--red);margin:6px 0 0}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header>
+  <div class="langs" id="langs"></div>
+  <h1 id="title"></h1>
+  <p id="intro"></p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+"use strict";
+var L = ["de","en","it","fr"];
+var UI = {
+  title:["Willkommen im Gartenstudio","Welcome to the garden studio","Benvenuti nel monolocale con giardino","Bienvenue au studio jardin"],
+  intro:["Alles Wichtige für Ihren Aufenthalt in Männedorf – Geräte, Tipps und Kontakte.","Everything you need for your stay in Männedorf – appliances, tips and contacts.","Tutto il necessario per il soggiorno a Männedorf – apparecchi, consigli e contatti.","Tout l'essentiel pour votre séjour à Männedorf – appareils, conseils et contacts."],
+  foot:["Gartenstudio Männedorf · Rauchfreies Haus","Garden studio Männedorf · Non-smoking house","Monolocale con giardino Männedorf · Casa per non fumatori","Studio jardin Männedorf · Maison non-fumeurs"],
+  lockT:["Kontakte & WLAN","Contacts & Wi-Fi","Contatti & Wi-Fi","Contacts & Wi-Fi"],
+  lockP:["Telefonnummern und WLAN-Passwort sehen Sie nach Eingabe des Gäste-Codes. Den Code erhalten Sie von uns vor der Anreise.","Enter the guest code to see phone numbers and the Wi-Fi password. We send you the code before arrival.","Inserite il codice ospiti per vedere i numeri e la password Wi-Fi. Vi mandiamo il codice prima dell'arrivo.","Saisissez le code invité pour voir les numéros et le mot de passe Wi-Fi. Nous vous envoyons le code avant l'arrivée."],
+  lockB:["Anzeigen","Show","Mostra","Afficher"], lockE:["Der Code stimmt nicht.","Wrong code.","Codice errato.","Code incorrect."],
+  lockC:["Gäste-Code","Guest code","Codice ospiti","Code invité"], call:["Anrufen","Call","Chiama","Appeler"], web:["Webseite","Website","Sito web","Site web"], map:["Karte","Map","Mappa","Carte"]
+};
+var Q = function (s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s); };
+/* Abschnitte: id, Titel[4], Karten: [Titel[4], Text[4], Link?, LinkArt] */
+var SEC = [
+ ["aufenthalt",["Aufenthalt","Your stay","Soggiorno","Séjour"],[
+  [["Check-in & Check-out","Check-in & check-out","Check-in & check-out","Arrivée & départ"],["Check-in ab 15.00 Uhr · Check-out bis 11.00 Uhr","Check-in from 3 pm · check-out by 11 am","Check-in dalle 15.00 · check-out entro le 11.00","Arrivée dès 15 h · départ avant 11 h"]],
+  [["Ankommen & Parkieren","Arrival & parking","Arrivo & parcheggio","Arrivée & parking"],["Vor dem Haus ist ein Parkplatz für Sie reserviert (beim Airbnb-Schild, bitte parallel zur Strasse parkieren). Ins Studio gelangen Sie über die Garage oder den Haupteingang mit dem Lift.","A parking space is reserved for you in front of the house (by the Airbnb sign, please park parallel to the street). You reach the studio via the garage or the main entrance with the lift.","Davanti alla casa è riservato un posto auto (vicino al cartello Airbnb, parcheggiare parallelamente alla strada). Lo studio si raggiunge dal garage o dall'ingresso principale con l'ascensore.","Une place est réservée devant la maison (près du panneau Airbnb, garez-vous parallèlement à la route). On accède au studio par le garage ou l'entrée principale avec l'ascenseur."]],
+  [["Hausregeln","House rules","Regole della casa","Règlement"],["Ruhezeit ab 22.00 Uhr · Rauchverbot im ganzen Haus · Keine Haustiere","Quiet hours from 10 pm · No smoking anywhere in the house · No pets","Silenzio dalle 22.00 · Vietato fumare in tutta la casa · Niente animali","Calme dès 22 h · Interdiction de fumer dans toute la maison · Pas d'animaux"]]
+ ]],
+ ["geraete",["Geräte","Appliances","Apparecchi","Appareils"],[
+  [["Kaffeemaschine (Nespresso)","Coffee machine (Nespresso)","Macchina del caffè (Nespresso)","Machine à café (Nespresso)"],["<ol><li>Einschalten</li><li>Wasser auffüllen</li><li>Hebel nach oben</li><li>Kapsel einlegen</li><li>Hebel nach unten</li><li>Knopf drücken: gross für Kaffee, klein für Espresso</li><li>Geniessen ☺</li></ol>","<ol><li>Switch on</li><li>Fill with water</li><li>Lever up</li><li>Insert a capsule</li><li>Lever down</li><li>Press the button: large for coffee, small for espresso</li><li>Enjoy ☺</li></ol>","<ol><li>Accendere</li><li>Riempire d'acqua</li><li>Leva in alto</li><li>Inserire la capsula</li><li>Leva in basso</li><li>Premere il tasto: grande per il caffè, piccolo per l'espresso</li><li>Buon caffè ☺</li></ol>","<ol><li>Allumer</li><li>Remplir d'eau</li><li>Levier vers le haut</li><li>Insérer la capsule</li><li>Levier vers le bas</li><li>Appuyer : grand bouton pour un café, petit pour un espresso</li><li>Savourer ☺</li></ol>"]],
+  [["Wasserkocher","Kettle","Bollitore","Bouilloire"],["Wasser einfüllen, einschalten, warten bis das Wasser kocht.","Fill with water, switch on, wait until it boils.","Riempire d'acqua, accendere, attendere che bolla.","Remplir d'eau, allumer, attendre l'ébullition."]],
+  [["Rollläden","Shutters","Tapparelle","Volets roulants"],["Die Fernbedienung liegt auf dem Nachttisch. Knopf oben: öffnen · Knopf unten: schliessen · Knopf in der Mitte: anhalten.","The remote is on the bedside table. Top button: open · bottom button: close · middle button: stop.","Il telecomando è sul comodino. Tasto in alto: apri · tasto in basso: chiudi · tasto centrale: ferma.","La télécommande est sur la table de nuit. Bouton du haut : ouvrir · bouton du bas : fermer · bouton du milieu : arrêter."]]
+ ]],
+ ["umgebung",["Umgebung","Around","Dintorni","Alentours"],[
+  [["Café für das Frühstück","Café for breakfast","Caffè per la colazione","Café pour le petit-déjeuner"],["Steiner-Beck, Dammstrasse 22 · Tel. 043 844 32 46 · Mo–Fr 06.30–18.30, Sa 07.00–16.30, So 07.30–17.00 Uhr","Steiner-Beck, Dammstrasse 22 · Tel. +41 43 844 32 46 · Mon–Fri 6:30–18:30, Sat 7:00–16:30, Sun 7:30–17:00","Steiner-Beck, Dammstrasse 22 · Tel. +41 43 844 32 46 · lun–ven 6.30–18.30, sab 7.00–16.30, dom 7.30–17.00","Steiner-Beck, Dammstrasse 22 · Tél. +41 43 844 32 46 · lun–ven 6 h 30–18 h 30, sam 7 h–16 h 30, dim 7 h 30–17 h"],Q("Steiner-Beck Dammstrasse 22 Männedorf"),"map"],
+  [["Bus, S-Bahn, Schiff","Bus, train, boat","Bus, treno, battello","Bus, train, bateau"],["Zu Fuss 2 Min. zum Bus, 10 Min. zur S-Bahn, 8 Min. zum See. Mit der S-Bahn in 17 Min. in Zürich. Fahrplan: sbb.ch","2 min walk to the bus, 10 min to the train, 8 min to the lake. Zurich in 17 min by train. Timetable: sbb.ch","A piedi 2 min al bus, 10 min al treno, 8 min al lago. Zurigo in 17 min di treno. Orario: sbb.ch","2 min à pied jusqu'au bus, 10 min jusqu'au train, 8 min jusqu'au lac. Zurich en 17 min en train. Horaire : sbb.ch"],"https://www.sbb.ch","web"],
+  [["Kino","Cinema","Cinema","Cinéma"],["Kino Wildenmann, Dorfgasse 42 · Tel. 044 920 50 55","Kino Wildenmann, Dorfgasse 42 · Tel. +41 44 920 50 55","Kino Wildenmann, Dorfgasse 42 · Tel. +41 44 920 50 55","Kino Wildenmann, Dorfgasse 42 · Tél. +41 44 920 50 55"],Q("Kino Wildenmann Dorfgasse 42 Männedorf"),"map"],
+  [["Hallenbad","Indoor pool","Piscina coperta","Piscine couverte"],["Haldenstrasse 55 · Tel. 044 922 14 84","Haldenstrasse 55 · Tel. +41 44 922 14 84","Haldenstrasse 55 · Tel. +41 44 922 14 84","Haldenstrasse 55 · Tél. +41 44 922 14 84"],Q("Hallenbad Haldenstrasse 55 Männedorf"),"map"],
+  [["Ausflüge","Outings","Gite","Excursions"],["Zürichsee · Wander- und Velogebiet Pfannenstiel · Panoramaweg · Boldern (20 Min. zu Fuss)","Lake Zurich · Pfannenstiel hiking and cycling area · Panorama trail · Boldern (20 min walk)","Lago di Zurigo · Pfannenstiel per escursioni e bici · Sentiero panoramico · Boldern (20 min a piedi)","Lac de Zurich · Pfannenstiel pour randonnée et vélo · Sentier panoramique · Boldern (20 min à pied)"]],
+  [["Stand-up-Paddel & Velo","Stand-up paddle & bike","SUP & bici","Stand-up paddle & vélo"],["Auf Anfrage bei uns.","Ask us.","Chiedeteci.","Demandez-nous."]]
+ ]],
+ ["notfall",["Notfall & Kontakt","Emergency & contact","Emergenza & contatti","Urgence & contact"],[
+  [["Apotheke","Pharmacy","Farmacia","Pharmacie"],["TopPharm Seeapotheke, Seestrasse 206 · Tel. 044 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tel. +41 44 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tel. +41 44 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tél. +41 44 444 22 22"],Q("TopPharm Seeapotheke Seestrasse 206 Männedorf"),"map"],
+  [["Weitere Notrufe","More emergency numbers","Altri numeri d'emergenza","Autres numéros d'urgence"],["Pannenhilfe 140 · Vergiftung (Tox Info Suisse) 145","Breakdown service 140 · Poisoning (Tox Info Suisse) 145","Soccorso stradale 140 · Avvelenamento (Tox Info Suisse) 145","Dépannage 140 · Intoxication (Tox Info Suisse) 145"]]
+ ]]
+];
+var SOS = [["144",["Sanität","Ambulance","Ambulanza","Ambulance"]],["117",["Polizei","Police","Polizia","Police"]],["118",["Feuerwehr","Fire","Pompieri","Pompiers"]],["1414",["Rega","Air rescue","Rega","Rega"]],["140",["Pannenhilfe","Breakdown","Soccorso stradale","Dépannage"]],["145",["Vergiftung","Poisoning","Avvelenamento","Intoxication"]]];
+/* Geschützt: Kontakte & WLAN (AES-GCM, Schlüssel aus Gäste-Code). Klartext nicht im Repo. */
+var LOCKED = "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";
+var lang = "de", unlocked = null;
+try { lang = localStorage.getItem("gm_lang") || ""; } catch (e) {}
+if (L.indexOf(lang) < 0) { var n = (navigator.language || "de").slice(0, 2); lang = L.indexOf(n) >= 0 ? n : "en"; }
+function $(id) { return document.getElementById(id); }
+function card(c, l) {
+  var link = c[2] ? '<div class="links"><a href="' + c[2] + '" target="_blank" rel="noopener">' + UI[c[3]][l] + "</a></div>" : "";
+  return '<div class="c"><h3>' + c[0][l] + "</h3><p>" + c[1][l] + "</p>" + link + "</div>";
+}
+function unlock(code) {
+  var b = Uint8Array.from(atob(LOCKED), function (ch) { return ch.charCodeAt(0); }), enc = new TextEncoder();
+  return crypto.subtle.importKey("raw", enc.encode(code.trim().toLowerCase()), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b.slice(0, 16), iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  }).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(16, 28) }, key, b.slice(28)); })
+    .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+}
+function lockView() {
+  var l = L.indexOf(lang), box = $("lock");
+  if (unlocked) {
+    box.innerHTML = '<div class="cards">' + unlocked.map(function (c) {
+      return '<div class="c"><h3>' + c[0][l] + "</h3><p>" + c[1][l] + "</p>" + (c[2].length ? '<div class="links">' + c[2].map(function (t) { return '<a href="tel:' + t[1] + '">' + UI.call[l] + " " + t[0] + "</a>"; }).join("") + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
+    return;
+  }
+  box.innerHTML = '<div class="c"><h3>🔒 ' + UI.lockT[l] + "</h3><p>" + UI.lockP[l] + '</p><form class="lockf" id="lockf"><input id="lockc" type="text" autocomplete="off" autocapitalize="none" placeholder="' + UI.lockC[l] + '" aria-label="' + UI.lockC[l] + '"><button type="submit">' + UI.lockB[l] + '</button></form><p class="err" id="lockerr"></p></div>';
+  $("lockf").addEventListener("submit", function (e) {
+    e.preventDefault(); var v = $("lockc").value;
+    unlock(v).then(function (d) { unlocked = d; try { localStorage.setItem("gm_code", v); } catch (x) {} lockView(); })
+      .catch(function () { $("lockerr").textContent = UI.lockE[L.indexOf(lang)]; });
+  });
+}
+function render() {
+  var l = L.indexOf(lang);
+  document.documentElement.lang = lang;
+  $("title").textContent = UI.title[l]; $("intro").textContent = UI.intro[l]; $("foot").textContent = UI.foot[l];
+  $("langs").innerHTML = L.map(function (x) { return '<button data-lang="' + x + '" class="' + (x === lang ? "on" : "") + '">' + x.toUpperCase() + "</button>"; }).join("");
+  $("nav").innerHTML = SEC.map(function (s) { return '<a href="#' + s[0] + '">' + s[1][l] + "</a>"; }).join("");
+  $("main").innerHTML = SEC.map(function (s) {
+    var top = s[0] === "notfall" ? '<div class="sos">' + SOS.map(function (x) { return '<a href="tel:' + x[0] + '"><b>' + x[0] + "</b>" + x[1][l] + "</a>"; }).join("") + "</div>" : "";
+    var extra = s[0] === "notfall" ? '<div id="lock" style="margin-top:12px"></div>' : "";
+    return '<section id="' + s[0] + '"><h2>' + s[1][l] + "</h2>" + top + '<div class="cards">' + s[2].map(function (c) { return card(c, l); }).join("") + "</div>" + extra + "</section>";
+  }).join("");
+  lockView();
+}
+$("langs").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  lang = b.getAttribute("data-lang"); try { localStorage.setItem("gm_lang", lang); } catch (x) {} render();
+});
+render();
+try { var sc = localStorage.getItem("gm_code"); if (sc) unlock(sc).then(function (d) { unlocked = d; lockView(); }).catch(function () {}); } catch (x) {}
+})();
+</script>
+</body>
+</html>
