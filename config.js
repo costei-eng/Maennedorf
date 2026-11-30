@@ -9,11 +9,11 @@ window.SITE_CONFIG = {
   objektName: "Gartenstudio Männedorf",
 
   // Adresse für das Anfrageformular, solange kein Web3Forms-Schlüssel gesetzt ist
-  kontaktEmail: "costei@gmx.ch",
+  kontaktEmail: "",   // leer: Anfragen laufen über Web3Forms, Adresse bleibt verborgen
 
   // Web3Forms-Schlüssel (web3forms.com). Ist er gesetzt, geht die Anfrage direkt per Web3Forms
   // an Bertram, die Mailadresse bleibt verborgen und kontaktEmail kann leer bleiben.
-  web3formsKey: "",
+  web3formsKey: "41301d19-b551-4ef5-968a-095491fa10aa",
 
   // Buchungs-Links (öffnen am Handy direkt die App)
   airbnbUrl: "https://www.airbnb.ch/rooms/1611794",
