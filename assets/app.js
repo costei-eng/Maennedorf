@@ -106,6 +106,35 @@
 
   function fehler(t) { msg.textContent = t; msg.className = "form-msg err"; }
 
+  /* Versand: mit Web3Forms (Mailadresse bleibt verborgen), sonst Mailprogramm */
+  function senden(subject, body) {
+    var btn = form.querySelector('button[type="submit"]');
+    var mail = form.email ? form.email.value.trim() : "";
+    if (C.web3formsKey) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = "Bitte eine gültige E-Mail-Adresse angeben."; msg.className = "form-msg err"; return; }
+      if (form.botcheck && form.botcheck.checked) return;
+      btn.disabled = true; msg.textContent = "Wird gesendet …"; msg.className = "form-msg";
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ access_key: C.web3formsKey, subject: subject, from_name: "Website " + (C.objektName || ""),
+          name: form.name.value.trim(), email: mail, message: body + "\n\nE-Mail: " + mail })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.success) throw new Error("nok");
+        msg.textContent = "Vielen Dank! Ihre Anfrage ist angekommen. Wir antworten Ihnen per E-Mail.";
+        msg.className = "form-msg"; form.reset();
+      }).catch(function () {
+        msg.textContent = "Senden hat leider nicht geklappt. Bitte versuchen Sie es später nochmals.";
+        msg.className = "form-msg err";
+      }).then(function () { btn.disabled = false; });
+      return;
+    }
+    msg.textContent = "Ihr E-Mail-Programm öffnet sich mit der fertigen Anfrage.";
+    msg.className = "form-msg";
+    location.href = "mailto:" + C.kontaktEmail + "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!form.von.value || !form.bis.value) return fehler("Bitte An- und Abreise wählen.");
@@ -117,7 +146,7 @@
       if (busy[iso(d)]) return fehler("Im gewählten Zeitraum ist das Studio leider schon belegt (" +
         d.toLocaleDateString("de-CH") + ").");
     }
-    if (!C.kontaktEmail) return fehler("Kontaktadresse folgt in Kürze – bitte bis dahin über Airbnb anfragen.");
+    if (!C.kontaktEmail && !C.web3formsKey) return fehler("Kontaktadresse folgt in Kürze – bitte bis dahin über Airbnb anfragen.");
     var f = function (s) { return parse(s).toLocaleDateString("de-CH"); };
     var subject = "Anfrage Gartenstudio Männedorf " + f(form.von.value) + "–" + f(form.bis.value);
     var body = "Guten Tag\n\nIch interessiere mich für das Gartenstudio:\n" +
@@ -125,10 +154,7 @@
       " (" + nights + " Nächte)\nGäste: " + form.gaeste.value + "\n\n" +
       (form.text.value.trim() ? form.text.value.trim() + "\n\n" : "") +
       "Freundliche Grüsse\n" + form.name.value.trim();
-    msg.textContent = "Ihr E-Mail-Programm öffnet sich mit der fertigen Anfrage.";
-    msg.className = "form-msg";
-    location.href = "mailto:" + C.kontaktEmail + "?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
+    senden(subject, body);
   });
 
   var pl = $("#platforms"), links = "";
