@@ -142,9 +142,11 @@
         <select name="gaeste"><option>1</option><option selected>2</option></select>
       </label>
       <label>Name<input type="text" name="name" autocomplete="name" required></label>
+      <label>E-Mail (für unsere Antwort)<input type="email" name="email" autocomplete="email" required></label>
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
       <label>Nachricht (optional)<textarea name="text" rows="3"></textarea></label>
       <p class="form-msg" id="form-msg" role="status"></p>
-      <button class="btn btn-block" type="submit">Anfrage per E-Mail öffnen</button>
+      <button class="btn btn-block" type="submit">Anfrage senden</button>
     </form>
     <div class="platforms" id="platforms"></div>
   </section>
