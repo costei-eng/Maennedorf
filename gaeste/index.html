@@ -39,6 +39,7 @@ section h2{font-size:28px;margin-bottom:12px}
 .lockf{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px}
 .lockf input{flex:1 1 160px;font:inherit;padding:11px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:10px 10px 0 0;min-height:44px}
 .err{color:var(--red);margin:6px 0 0}
+#wlan{padding-top:20px}#wlan .c{border-left:0;border-top:4px solid var(--accent);padding:18px}#wlan h3{font-size:26px}#wlan b{font-size:19px;color:var(--head)}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -59,14 +60,19 @@ var UI = {
   title:["Willkommen im Gartenstudio","Welcome to the garden studio","Benvenuti nel monolocale con giardino","Bienvenue au studio jardin"],
   intro:["Alles Wichtige für Ihren Aufenthalt in Männedorf – Geräte, Tipps und Kontakte.","Everything you need for your stay in Männedorf – appliances, tips and contacts.","Tutto il necessario per il soggiorno a Männedorf – apparecchi, consigli e contatti.","Tout l'essentiel pour votre séjour à Männedorf – appareils, conseils et contacts."],
   foot:["Gartenstudio Männedorf · Rauchfreies Haus","Garden studio Männedorf · Non-smoking house","Monolocale con giardino Männedorf · Casa per non fumatori","Studio jardin Männedorf · Maison non-fumeurs"],
-  lockT:["Kontakte & WLAN","Contacts & Wi-Fi","Contatti & Wi-Fi","Contacts & Wi-Fi"],
-  lockP:["Telefonnummern und WLAN-Passwort sehen Sie nach Eingabe des Gäste-Codes. Den Code erhalten Sie von uns vor der Anreise.","Enter the guest code to see phone numbers and the Wi-Fi password. We send you the code before arrival.","Inserite il codice ospiti per vedere i numeri e la password Wi-Fi. Vi mandiamo il codice prima dell'arrivo.","Saisissez le code invité pour voir les numéros et le mot de passe Wi-Fi. Nous vous envoyons le code avant l'arrivée."],
+  lockT:["Kontakte","Contacts","Contatti","Contacts"],
+  lockP:["Unsere Telefonnummern sehen Sie nach Eingabe des Gäste-Codes. Den Code erhalten Sie mit Ihren Anreise-Infos.","Enter the guest code to see our phone numbers. You receive the code with your arrival information.","Inserite il codice ospiti per vedere i nostri numeri. Il codice vi arriva con le informazioni per l'arrivo.","Saisissez le code invité pour voir nos numéros. Vous recevez le code avec les informations d'arrivée."],
+  wlanT:["WLAN","Wi-Fi","Wi-Fi","Wi-Fi"],
+  wlanP:["Netzname und Passwort erscheinen nach Eingabe des Gäste-Codes. Den Code erhalten Sie mit Ihren Anreise-Infos.","Network name and password appear once you enter the guest code. You receive the code with your arrival information.","Nome della rete e password compaiono dopo aver inserito il codice ospiti. Il codice vi arriva con le informazioni per l'arrivo.","Le nom du réseau et le mot de passe s'affichent après saisie du code invité. Vous recevez le code avec les informations d'arrivée."],
+  net:["Netz","Network","Rete","Réseau"], pw:["Passwort","Password","Password","Mot de passe"],
+  copy:["Passwort kopieren","Copy password","Copia password","Copier le mot de passe"], copied:["Kopiert ✓","Copied ✓","Copiato ✓","Copié ✓"],
   lockB:["Anzeigen","Show","Mostra","Afficher"], lockE:["Der Code stimmt nicht.","Wrong code.","Codice errato.","Code incorrect."],
   lockC:["Gäste-Code","Guest code","Codice ospiti","Code invité"], call:["Anrufen","Call","Chiama","Appeler"], web:["Webseite","Website","Sito web","Site web"], map:["Karte","Map","Mappa","Carte"]
 };
 var Q = function (s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s); };
 /* Abschnitte: id, Titel[4], Karten: [Titel[4], Text[4], Link?, LinkArt] */
 var SEC = [
+ ["wlan",["WLAN","Wi-Fi","Wi-Fi","Wi-Fi"],[]],
  ["aufenthalt",["Aufenthalt","Your stay","Soggiorno","Séjour"],[
   [["Check-in & Check-out","Check-in & check-out","Check-in & check-out","Arrivée & départ"],["Check-in ab 15.00 Uhr · Check-out bis 11.00 Uhr","Check-in from 3 pm · check-out by 11 am","Check-in dalle 15.00 · check-out entro le 11.00","Arrivée dès 15 h · départ avant 11 h"]],
   [["Ankommen & Parkieren","Arrival & parking","Arrivo & parcheggio","Arrivée & parking"],["Vor dem Haus ist ein Parkplatz für Sie reserviert (beim Airbnb-Schild, bitte parallel zur Strasse parkieren). Ins Studio gelangen Sie über die Garage oder den Haupteingang mit dem Lift.","A parking space is reserved for you in front of the house (by the Airbnb sign, please park parallel to the street). You reach the studio via the garage or the main entrance with the lift.","Davanti alla casa è riservato un posto auto (vicino al cartello Airbnb, parcheggiare parallelamente alla strada). Lo studio si raggiunge dal garage o dall'ingresso principale con l'ascensore.","Une place est réservée devant la maison (près du panneau Airbnb, garez-vous parallèlement à la route). On accède au studio par le garage ou l'entrée principale avec l'ascenseur."]],
@@ -92,7 +98,7 @@ var SEC = [
 ];
 var SOS = [["144",["Sanität","Ambulance","Ambulanza","Ambulance"]],["117",["Polizei","Police","Polizia","Police"]],["118",["Feuerwehr","Fire","Pompieri","Pompiers"]],["1414",["Rega","Air rescue","Rega","Rega"]],["140",["Pannenhilfe","Breakdown","Soccorso stradale","Dépannage"]],["145",["Vergiftung","Poisoning","Avvelenamento","Intoxication"]]];
 /* Geschützt: Kontakte & WLAN (AES-GCM, Schlüssel aus Gäste-Code). Klartext nicht im Repo. */
-var LOCKED = "9AXN4RBs3adws8KfV7VYYh8m2mRSU5SdJuWOx3GKTVCSoJD9q8J7MKT5ik5Tz4W5K0IbjG6UPxguCsxzXQxU+ZH3p4vrAYtqe5EF7eiqmVU+6o9YZiC6JdK2QcsmlHR8CsoHKZGzOoMb64RmX3muyTSCIyNE1tsphncu3093rZNhQvWuZU+fx/tM0zR0yBxhoe/YxGWBzIpdpb+NfHzVD35uy3USwhl4mrj0tzxtE7DoK34YEwV5JwVsQuQMKBVOi+/irRQ2WAyk2dEQywXCd+uBZm8zJZ+vWW18c6P83twLjY/Y5lxMFXrR1eh0Vl4cOsikrnBs/D5IfMBJtafFhron0rYl1itGg5UhKzmcvu4aS2EeiTU+VWky/GYEymrycnLfha+JJodajuUJ/Yb5uk9gTm+CWHWLVJMS2/+aGZXfBTpP/SGNHsJCby+xLInKuU0XnxRNGSBERZs8OKqsHWmIO/W5ZYAhrTuxXrh3SWtx4vSjNQYWitPwDRtPstUYYGHtjlJoVpga4M+/SleSqG1hUy9Faqly4QrQimTw4Qq4PYy+wciShJqOiaHCOZCtouKCMau7lF+hFyp64eIHS5dE1bqf1jqpxzzih4c1RdL17xemjXm0ZmTke8WVUJc+G2KPKxUEiVOoyc4C51dgbIpduP8sTp9YMfE0wtCy26vXWIPLQRWJTU64AO51hDDdX6viIVfyByqh5rg7sUaiMrRsfWxz6RP1LkFpSWfIO+wWxlg7oxd597MOQEDVsU0Uz25QEI8R+myFXPIdyYr1L2buuTq324dO573ELg1Zbd2bi2qOOe38QFSQW4kbYhQzHXuuEDCKHCy022n2niOzJlEXsyH00ZSXwOJQ5dQYfRajEetqitEC+KhwbKzBqsWqDzMiAY735MNdoZdJwG6jG44Lgoi0csiyws/4Sil8iSbvg2/w4HyxcV60Kk8zCToi4fHQMWrC6SCX+OILKdLQK1kaasJE15Ee03IUYLcW3Da/X38vtzJsviuuD/IxoYy6wHe5cLUubFdF9v4Pwsbah8ourYx50rtMkz/THOeE7xTtTv0zX1zw/M4nS0g9iudVAIS2i9YDNoUHtWR/0yQwls8ubdEBKW4m31GUj38owYUM1DW8JG+rBbqulTdTr6klhmbnzE15BAsgRKlKYrlkaEaoVdfpxDQRAucH0Wg5BtmL/qPhM7VowrOMjJe1QXg+JW3pL/2Wph08Z89dzuW27aAdXeFjxmWERflhVYmOOcxWb8Y65LQu/E7sVONNCGf8Yh+ZTkraV4N5zY80K2uV4xDfkBTVdmIdQTuAIBlgL3MDM+ZruIezc+p0hwcW2TkHJXkdK29IIRbOavSjrdiRWDHr0m9q3Woih1wbawPcVsXYvbozOP04eZWWotapXIwVRX8tT8UZHbtjefF5GNCibUkH3L3qvPNB1Lg4Hc3k+vTKqZ6iRB+5Zwu+9QE7g1haOA+o0j+75O5n1rPcWt0Pr5D9S7FNfhL+bMiG0HwWZHPdX5eKOtEBfy3xcoVjdMMCfpC3R+RN7SturBaHHUVkUFpEH7R83JKINAzqbaXZvJ16olUe4M7LiEzNb+z775OpBUK47Nj23YEIXSPVV0mCtpSPMNmeos2IuFA4rJC2Vl/t4mXHnEfeGBczvpyeW4F497he";
+var LOCKED = "V1edcqGHja+iQlNZgP003k3kk07lWLLHKBbYe6AQBZLKcXK4rRvp/Q9hfbAR6CYD2+vKt3WAdVJH4hEh6xtdqJ5iCghXTK9danCrvm1IQepslTirCyItjMQ7e+M0M8JxvTn8k2GNnylyYtMo/9pQtzLbl2si2eVfjaSNICLK7/O8geUTAi9lXjWq1jSlLLXjsI9Bk09Ob6vBA2R8lxEzOR/oa/BysJEg4h6RggMC/e+fXf7SkZQAGYBapN1AzCFQwx817uxZUp4AJzgmDwkX5JbIqBPqu2dEZ27LiccI75Wu/Tw46DHXGNn0hJWkCy8bx3pYwMyUnGL2X2m47LWoLgH3bCWNXOrhlYo3PF5H8dQv4HXrJexPd7Ea5v3rBO0QuholdB3zM51SygEmBvXmCj4lzAvRffSJ+KxVNR8nfE0kpDjq7XNdbta0I2VMgAiWv4DFPk1++BukPseLarjGmr4wiVcDDOCFlhPbZAXCRG2zLsucWnMH7gi2SddaSONTvJNp78JUM/vJrvI5tf+5R5FEOl1ApFiknLswI2e6LADaBsY+1lGR9QTwvSAPUXW6dQBuje3jomvisuZWdNfzNm25wICDa2bMmX8O2w5DDbLIjgBgjwa3yKNxKd0z+Rq6mYDJGzY3tlu1B5X2sNmjeMOR/r3iOMPhUNlXk4+Kzfwln8BWhbhd9c5122d+Pz1g/j+G7PEa7LjRB/7fXeOrJCmKFdtLVoViWc4tCIGQSDT/s1vra412LWwP9m0H9h0B/Wca0C86ExCpggP1D5Rbg7/g0TTXw4QMAzXIwMoaCYLo+ciC5CShiNJlUzHEh3UQDjWOKs6/zREUrt+hO21a6O2hkyifrJvOApvTCaf/PuawKym1HetW0gTTZ25AQpkllU3EEZwvwvW3v6SiOUOWNFGLAQqJ9CBq/qiLcfkLKIExAb2a359yMbfQJw5h2cbizzlCfUTCc9Sc/Bods7PPWFBXl7eiz55ITT2mntIpxW3mIsSpRpNEynskkfqn5HaTojx4/npV5ZFqPDQ6qScATjpTkapzRoNhwLiMNIGrs3pppcbrfruuEtZpGtjkcgPxgF5uBoacD8Agu35WUFAmyOaxyTLJRmh6G7u6AnGjn0gUiopAw4nljVJUwiZ+Um+o/6e6ym4LzfplGY7tbHDPuAWi6p1emqO9uU08BVq/AEAxB5BUKCAFtyNTPjfccmf3nWvJ/LeWofW54xblhTLKIOPtP6WfK3HPVzd8F2Yeo+J3agwG0/PP+wveU+sFJNKHFdlAEI8Ubcmb+1s/FdTFusbYCs4cjjIftYH/qKitRDictk8JRPhDpO6VN/tFBe4+IWV5XZHvaDPAcq2Uw/kVDSBeHrAvLHpUSdY9XZqra95jyC9Pafy4jytxEzmR1EF+owu2RB8qldRNPHOBo0QLcg==";
 var lang = "de", unlocked = null;
 try { lang = localStorage.getItem("gm_lang") || ""; } catch (e) {}
 if (L.indexOf(lang) < 0) { var n = (navigator.language || "de").slice(0, 2); lang = L.indexOf(n) >= 0 ? n : "en"; }
@@ -108,20 +114,28 @@ function unlock(code) {
   }).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(16, 28) }, key, b.slice(28)); })
     .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
 }
-function lockView() {
-  var l = L.indexOf(lang), box = $("lock");
-  if (unlocked) {
-    box.innerHTML = '<div class="cards">' + unlocked.map(function (c) {
-      return '<div class="c"><h3>' + c[0][l] + "</h3><p>" + c[1][l] + "</p>" + (c[2].length ? '<div class="links">' + c[2].map(function (t) { return '<a href="tel:' + t[1] + '">' + UI.call[l] + " " + t[0] + "</a>"; }).join("") + "</div>" : "") + "</div>";
-    }).join("") + "</div>";
-    return;
-  }
-  box.innerHTML = '<div class="c"><h3>🔒 ' + UI.lockT[l] + "</h3><p>" + UI.lockP[l] + '</p><form class="lockf" id="lockf"><input id="lockc" type="text" autocomplete="off" autocapitalize="none" placeholder="' + UI.lockC[l] + '" aria-label="' + UI.lockC[l] + '"><button type="submit">' + UI.lockB[l] + '</button></form><p class="err" id="lockerr"></p></div>';
-  $("lockf").addEventListener("submit", function (e) {
-    e.preventDefault(); var v = $("lockc").value;
+function lockForm(box, t, p) {
+  var l = L.indexOf(lang);
+  box.innerHTML = '<div class="c"><h3>🔒 ' + UI[t][l] + "</h3><p>" + UI[p][l] + '</p><form class="lockf"><input type="text" autocomplete="off" autocapitalize="none" placeholder="' + UI.lockC[l] + '" aria-label="' + UI.lockC[l] + '"><button type="submit">' + UI.lockB[l] + '</button></form><p class="err"></p></div>';
+  box.querySelector("form").addEventListener("submit", function (e) {
+    e.preventDefault(); var v = box.querySelector("input").value;
     unlock(v).then(function (d) { unlocked = d; try { localStorage.setItem("gm_code", v); } catch (x) {} lockView(); })
-      .catch(function () { $("lockerr").textContent = UI.lockE[L.indexOf(lang)]; });
+      .catch(function () { box.querySelector(".err").textContent = UI.lockE[L.indexOf(lang)]; });
   });
+}
+function lockView() {
+  var l = L.indexOf(lang), k = $("lock"), w = $("lockw");
+  if (!unlocked) { if (k) lockForm(k, "lockT", "lockP"); if (w) lockForm(w, "wlanT", "wlanP"); return; }
+  if (k) k.innerHTML = '<div class="cards">' + unlocked.kontakte.map(function (c) {
+    return '<div class="c"><h3>' + c[0][l] + "</h3><p>" + c[1][l] + "</p>" + (c[2].length ? '<div class="links">' + c[2].map(function (t) { return '<a href="tel:' + t[1] + '">' + UI.call[l] + " " + t[0] + "</a>"; }).join("") + "</div>" : "") + "</div>";
+  }).join("") + "</div>";
+  if (w) {
+    w.innerHTML = '<div class="c wifi"><h3>📶 ' + UI.wlanT[l] + "</h3><p>" + UI.net[l] + ": <b>" + unlocked.wlan[0] + "</b><br>" + UI.pw[l] + ": <b>" + unlocked.wlan[1] + '</b></p><div class="links"><a href="#" id="wcopy">' + UI.copy[l] + "</a></div></div>";
+    $("wcopy").addEventListener("click", function (e) {
+      e.preventDefault();
+      (navigator.clipboard ? navigator.clipboard.writeText(unlocked.wlan[1]) : Promise.reject()).then(function () { e.target.textContent = UI.copied[L.indexOf(lang)]; }).catch(function () {});
+    });
+  }
 }
 function render() {
   var l = L.indexOf(lang);
@@ -131,6 +145,7 @@ function render() {
   $("nav").innerHTML = SEC.map(function (s) { return '<a href="#' + s[0] + '">' + s[1][l] + "</a>"; }).join("");
   $("main").innerHTML = SEC.map(function (s) {
     var top = s[0] === "notfall" ? '<div class="sos">' + SOS.map(function (x) { return '<a href="tel:' + x[0] + '"><b>' + x[0] + "</b>" + x[1][l] + "</a>"; }).join("") + "</div>" : "";
+    if (s[0] === "wlan") return '<section id="wlan"><div id="lockw"></div></section>';
     var extra = s[0] === "notfall" ? '<div id="lock" style="margin-top:12px"></div>' : "";
     return '<section id="' + s[0] + '"><h2>' + s[1][l] + "</h2>" + top + '<div class="cards">' + s[2].map(function (c) { return card(c, l); }).join("") + "</div>" + extra + "</section>";
   }).join("");

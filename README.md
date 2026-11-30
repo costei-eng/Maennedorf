@@ -31,7 +31,7 @@ Gespeichert werden nur belegte Daten, keine Gastnamen. Die iCal-Links bleiben ge
 
 ## Online-Gästebuch (für Gäste im Studio)
 `gaeste/index.html` → https://costei-eng.github.io/Maennedorf/gaeste/ (nicht verlinkt, `noindex`, 4 Sprachen).
-Kontakte und WLAN stehen nur verschlüsselt drin (`LOCKED`, AES-GCM, Schlüssel aus dem Gäste-Code).
+Kontakte und WLAN stehen nur verschlüsselt drin (JSON {"kontakte":[...],"wlan":[Netz,Passwort]}) (`LOCKED`, AES-GCM, Schlüssel aus dem Gäste-Code).
 Gäste erhalten den Code vor der Anreise. Ändern: `node tools/kontakte_entschluesseln.mjs gaeste/index.html <code>`,
 JSON anpassen, `node tools/kontakte_verschluesseln.mjs <datei.json> <code>` und `LOCKED` ersetzen.
 Code und Klartext nie ins Repo (Code steht in Bertrams OneDrive-Notiz).
