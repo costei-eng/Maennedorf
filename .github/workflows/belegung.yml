@@ -22,9 +22,9 @@ jobs:
         run: python3 scripts/ical_to_json.py
       - name: Änderung speichern
         run: |
-          git diff --quiet -- belegung.json && exit 0
+          git add -N belegung.ics 2>/dev/null; git diff --quiet -- belegung.json belegung.ics && exit 0
           git config user.name "belegung-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add belegung.json
+          git add belegung.json belegung.ics
           git commit -m "Belegung aktualisiert"
           git push

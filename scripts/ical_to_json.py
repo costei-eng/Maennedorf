@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Liest die iCal-Exporte (Airbnb, Booking.com) und schreibt belegung.json.
+"""Liest die iCal-Exporte (Airbnb, Booking.com) und schreibt belegung.json und belegung.ics.
+
+belegung.ics ist ein Kalender-Abo für Samira: jede Buchung als Termin «Gartenstudio belegt»
+und am Abreisetag ein Termin «Reinigung Gartenstudio».
 
 Nur belegte Zeiträume werden gespeichert – keine Gastnamen, keine Buchungsdetails.
 iCal-Links kommen aus Umgebungsvariablen (GitHub-Secrets ICAL_AIRBNB, ICAL_BOOKING),
@@ -13,6 +16,7 @@ import sys
 import urllib.request
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "belegung.json")
+OUT_ICS = os.path.join(os.path.dirname(__file__), "..", "belegung.ics")
 
 
 def read_source(src):
@@ -33,14 +37,17 @@ def events(text):
     text = re.sub(r"\r?\n[ \t]", "", text)  # gefaltete Zeilen zusammenfügen
     for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", text, re.S):
         start = end = None
+        summary = ""
         for line in block.splitlines():
             key, _, val = line.partition(":")
             if key.startswith("DTSTART"):
                 start = parse_date(val)
             elif key.startswith("DTEND"):
                 end = parse_date(val)
+            elif key.startswith("SUMMARY"):
+                summary = val.strip()
         if start:
-            yield start, end or start + dt.timedelta(days=1)  # DTEND = Abreisetag (exklusiv)
+            yield start, end or start + dt.timedelta(days=1), summary  # DTEND = Abreisetag (exklusiv)
 
 
 def merge(ranges):
@@ -53,12 +60,37 @@ def merge(ranges):
     return out
 
 
+def is_booking(summary):
+    """Airbnb markiert gesperrte Tage mit «Not available»; das sind keine Buchungen."""
+    return "not available" not in summary.lower() or summary.upper().startswith("CLOSED")
+
+
+def write_ics(stays):
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    d = lambda x: x.strftime("%Y%m%d")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gartenstudio Maennedorf//Belegung//DE",
+             "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Gartenstudio Männedorf",
+             "X-WR-TIMEZONE:Europe/Zurich", "REFRESH-INTERVAL;VALUE=DURATION:PT3H", "X-PUBLISHED-TTL:PT3H"]
+    for s, e in stays:
+        lines += ["BEGIN:VEVENT", f"UID:belegt-{d(s)}-{d(e)}@gartenstudio", f"DTSTAMP:{now}",
+                  f"DTSTART;VALUE=DATE:{d(s)}", f"DTEND;VALUE=DATE:{d(e)}",
+                  "SUMMARY:Gartenstudio belegt", "TRANSP:TRANSPARENT", "END:VEVENT",
+                  "BEGIN:VEVENT", f"UID:reinigung-{d(e)}@gartenstudio", f"DTSTAMP:{now}",
+                  f"DTSTART;VALUE=DATE:{d(e)}", f"DTEND;VALUE=DATE:{d(e + dt.timedelta(days=1))}",
+                  "SUMMARY:Reinigung Gartenstudio (Abreise bis 11 Uhr)",
+                  "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Reinigung Gartenstudio", "TRIGGER:-PT15H", "END:VALARM",
+                  "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    with open(OUT_ICS, "w", encoding="utf-8", newline="") as f:
+        f.write("\r\n".join(lines) + "\r\n")
+
+
 def main(sources):
     today = dt.date.today()
     ranges, ok = [], 0
     for src in sources:
         try:
-            ranges += [r for r in events(read_source(src)) if r[1] > today]
+            ranges += [r for r in events(read_source(src)) if r[1] > today]  # (start, ende, summary)
             ok += 1
         except Exception as exc:  # eine Quelle defekt -> übrige trotzdem nutzen
             print(f"Warnung: Quelle nicht lesbar ({type(exc).__name__})", file=sys.stderr)
@@ -66,12 +98,14 @@ def main(sources):
         sys.exit("Keine Kalenderquelle lesbar – belegung.json bleibt unverändert.")
     data = {
         "aktualisiert": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-        "belegt": [[s.isoformat(), e.isoformat()] for s, e in merge(ranges)],
+        "belegt": [[s.isoformat(), e.isoformat()] for s, e in merge([(r[0], r[1]) for r in ranges])],
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(f"{len(data['belegt'])} belegte Zeiträume geschrieben.")
+    stays = sorted({(r[0], r[1]) for r in ranges if is_booking(r[2]) and (r[1] - r[0]).days <= 60})
+    write_ics(stays)
+    print(f"{len(data['belegt'])} belegte Zeiträume geschrieben, {len(stays)} Aufenthalte im Kalender-Abo.")
 
 
 if __name__ == "__main__":
