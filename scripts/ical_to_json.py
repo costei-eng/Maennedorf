@@ -60,9 +60,11 @@ def merge(ranges):
     return out
 
 
-def is_booking(summary):
-    """Airbnb markiert gesperrte Tage mit «Not available»; das sind keine Buchungen."""
-    return "not available" not in summary.lower() or summary.upper().startswith("CLOSED")
+def is_stay(start, end, today):
+    """Alle Belegungen zählen (auch private und manuell gesperrte Buchungen).
+    Ausgenommen: der automatische Sperrtag am Ende des Airbnb-Buchungsfensters (ca. 1 Jahr voraus)
+    und sehr lange Sperren (> 60 Nächte)."""
+    return (start - today).days < 330 and (end - start).days <= 60
 
 
 def write_ics(stays):
@@ -103,7 +105,7 @@ def main(sources):
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    stays = sorted({(r[0], r[1]) for r in ranges if is_booking(r[2]) and (r[1] - r[0]).days <= 60})
+    stays = sorted({(r[0], r[1]) for r in ranges if is_stay(r[0], r[1], today)})
     write_ics(stays)
     print(f"{len(data['belegt'])} belegte Zeiträume geschrieben, {len(stays)} Aufenthalte im Kalender-Abo.")
 
