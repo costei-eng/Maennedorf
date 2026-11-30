@@ -17,7 +17,7 @@ window.SITE_CONFIG = {
 
   // Buchungs-Links (öffnen am Handy direkt die App)
   airbnbUrl: "https://www.airbnb.ch/rooms/1611794",
-  bookingUrl: "https://www.booking.com/searchresults.de.html?city=-2553034&highlighted_hotels=17700995",
+  bookingUrl: "",   // bewusst leer (Entscheid 30.11.2026: nur Airbnb)
 
   // Preise: auf Anfrage (Entscheid 29.11.2026). Keine Beträge auf der Seite.
   preise: {
