@@ -1,10 +1,10 @@
 {
- "stand": "2026-12-06T12:28Z",
+ "stand": "2026-12-06T12:30Z",
  "aufenthalte": [
   {
    "an": "2026-12-25",
    "ab": "2026-12-28",
-   "reinigung_bis": "2026-12-29",
+   "reinigung": "2026-12-29",
    "neu_seit": null
   }
  ],
