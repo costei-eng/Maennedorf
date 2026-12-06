@@ -21,7 +21,7 @@ OUT_ICS = os.path.join(os.path.dirname(__file__), "..", "belegung.ics")
 
 def read_source(src):
     if src.startswith("http"):
-        req = urllib.request.Request(src, headers={"User-Agent": "belegung-sync"})
+        req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0 (belegung-sync)", "Accept": "text/calendar,*/*"})
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read().decode("utf-8", "replace")
     with open(src, encoding="utf-8") as f:  # lokale Datei (Test)
@@ -90,12 +90,13 @@ def write_ics(stays):
 def main(sources):
     today = dt.date.today()
     ranges, ok = [], 0
-    for src in sources:
+    for name, src in sources:
         try:
             ranges += [r for r in events(read_source(src)) if r[1] > today]  # (start, ende, summary)
             ok += 1
         except Exception as exc:  # eine Quelle defekt -> übrige trotzdem nutzen
-            print(f"Warnung: Quelle nicht lesbar ({type(exc).__name__})", file=sys.stderr)
+            code = getattr(exc, "code", "")
+            print(f"Warnung: Quelle {name} nicht lesbar ({type(exc).__name__} {code})", file=sys.stderr)
     if not ok:
         sys.exit("Keine Kalenderquelle lesbar – belegung.json bleibt unverändert.")
     data = {
@@ -111,8 +112,11 @@ def main(sources):
 
 
 if __name__ == "__main__":
-    srcs = sys.argv[1:] or [os.environ.get(k, "") for k in ("ICAL_AIRBNB", "ICAL_BOOKING")]
-    srcs = [s for s in srcs if s.strip()]
+    if sys.argv[1:]:
+        srcs = [(f"Datei{i}", s) for i, s in enumerate(sys.argv[1:], 1)]
+    else:
+        srcs = [(k[5:], os.environ.get(k, "")) for k in ("ICAL_AIRBNB", "ICAL_BOOKING")]
+    srcs = [(n, s.strip()) for n, s in srcs if s.strip()]
     if not srcs:
         print("Keine iCal-Links hinterlegt (Secrets ICAL_AIRBNB / ICAL_BOOKING) – nichts zu tun.")
         sys.exit(0)
