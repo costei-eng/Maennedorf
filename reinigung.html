@@ -53,13 +53,11 @@ const dm = iso => { const [y, m, d] = iso.split("-"); return `${d}.${m}.`; };
 const dmy = iso => dm(iso) + iso.slice(0, 4);
 const nr = () => (lies(NUMMER, "") || "").replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^0(?=7)/, "41");
 const wa = text => (nr() ? `https://wa.me/${nr()}` : "https://wa.me/") + "?text=" + encodeURIComponent(text);
-const GRUSS = "\nKuss\nBertram";
-const WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
-const wt = iso => WT[new Date(iso + "T12:00:00").getDay()];
-const rt = a => `${wt(a.reinigung)} ${dm(a.reinigung)}`;
-const textNeu = a => `Mein Engel\nBuchung Gartenstudio vom ${dm(a.an)}-${dmy(a.ab)}\nBitte Reinigung am ${rt(a)} beauftragen.${GRUSS}`;
-const textStorno = a => `Mein Engel\nDie Buchung Gartenstudio vom ${dm(a.an)}-${dmy(a.ab)} ist storniert, die Reinigung am ${rt(a)} entfällt.${GRUSS}`;
-const textUeb = l => `Mein Engel\nDie nächsten Buchungen im Gartenstudio:\n` + l.map(a => `${dm(a.an)}-${dmy(a.ab)}, Reinigung ${rt(a)}`).join("\n") + GRUSS;
+const WT = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const rt = a => `${WT[new Date(a.reinigung + "T12:00:00").getDay()]}, ${dmy(a.reinigung)}`;
+const textNeu = a => `Buchung Gartenstudio: ${dm(a.an)}-${dmy(a.ab)}\nBitte um Reinigung am ${rt(a)}`;
+const textStorno = a => `Storno Gartenstudio: ${dm(a.an)}-${dmy(a.ab)}\nDie Reinigung am ${rt(a)} entfällt`;
+const textUeb = l => `Buchungen Gartenstudio:\n` + l.map(a => `${dm(a.an)}-${dmy(a.ab)}, Reinigung ${rt(a)}`).join("\n");
 const key = (t, a) => `${t}:${a.an}:${a.ab}`;
 
 function zeile(a, typ, erledigt) {

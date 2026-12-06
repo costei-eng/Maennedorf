@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "belegung.json")
@@ -74,6 +75,20 @@ def reinigungstag(abreise):
     if tag.weekday() == 6:
         tag += dt.timedelta(days=1)
     return tag
+
+
+def reinigung_samira(abreise):
+    """Reinigungstermin für Samira: am Abreisetag; Abreise Sa/So -> Montag."""
+    while abreise.weekday() >= 5:
+        abreise += dt.timedelta(days=1)
+    return abreise
+
+
+WT = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+
+
+def wa_link(text):
+    return "https://wa.me/?text=" + urllib.parse.quote(text)
 
 
 def write_ics(stays):
@@ -157,12 +172,12 @@ OUT_AUF = os.path.join(os.path.dirname(__file__), "..", "aufenthalte.json")
 SEITE = "https://costei-eng.github.io/Maennedorf/reinigung.html"
 
 
-def melden(titel, text):
+def melden(titel, text, klick=SEITE):
     thema = os.environ.get("NTFY_TOPIC", "").strip()
     if not thema:
         return
     req = urllib.request.Request(f"https://ntfy.sh/{thema}", data=text.encode("utf-8"), method="POST",
-                                 headers={"Title": titel, "Click": SEITE, "Tags": "broom"})
+                                 headers={"Title": titel, "Click": klick, "Tags": "broom"})
     try:
         urllib.request.urlopen(req, timeout=20)
     except Exception as exc:
@@ -184,7 +199,7 @@ def write_aufenthalte(stays, puffer, today):
         if (e - s).days < 2:  # Einzelsperren (privat) brauchen keine Reinigung
             continue
         k = (s.isoformat(), e.isoformat())
-        neu.append({"an": k[0], "ab": k[1], "reinigung": reinigungstag(e).isoformat(),
+        neu.append({"an": k[0], "ab": k[1], "reinigung": reinigung_samira(e).isoformat(),
                     "neu_seit": alte[k]["neu_seit"] if k in alte else (jetzt if alt else None)})
     keys = {(a["an"], a["ab"]) for a in neu}
     grenze = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)).strftime("%Y-%m-%dT%H:%MZ")
@@ -199,12 +214,17 @@ def write_aufenthalte(stays, puffer, today):
     if alt is None:
         return
     d = lambda x: dt.date.fromisoformat(x).strftime("%d.%m.")
+    dy = lambda x: dt.date.fromisoformat(x).strftime("%d.%m.%Y")
+    tag = lambda x: f"{WT[dt.date.fromisoformat(x).weekday()]}, {dy(x)}"
     for a in neu:
         if (a["an"], a["ab"]) not in alte:
-            melden("Neue Buchung Maennedorf", f"{d(a['an'])}-{d(a['ab'])} - Nachricht an Samira bereit")
+            text = f"Buchung Gartenstudio: {d(a['an'])}-{dy(a['ab'])}\nBitte um Reinigung am {tag(a['reinigung'])}"
+            melden("Neue Buchung Maennedorf - an Samira weiterleiten", text, wa_link(text))
     for a in storno:
         if (a["an"], a["ab"]) in alte:
-            melden("Storno Maennedorf", f"{d(a['an'])}-{d(a['ab'])} - Nachricht an Samira bereit")
+            r = reinigung_samira(dt.date.fromisoformat(a["ab"])).isoformat()
+            text = f"Storno Gartenstudio: {d(a['an'])}-{dy(a['ab'])}\nDie Reinigung am {tag(r)} entfällt"
+            melden("Storno Maennedorf - an Samira weiterleiten", text, wa_link(text))
 
 
 def main(sources):
