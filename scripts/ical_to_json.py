@@ -17,6 +17,7 @@ import urllib.request
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "belegung.json")
 OUT_ICS = os.path.join(os.path.dirname(__file__), "..", "belegung.ics")
+OUT_PUFFER = os.path.join(os.path.dirname(__file__), "..", "privat.ics")  # wird von Booking und Airbnb importiert
 
 
 def read_source(src):
@@ -86,6 +87,28 @@ def write_ics(stays):
         f.write("\r\n".join(lines) + "\r\n")
 
 
+def puffertage(ranges, today):
+    """Nach jedem Aufenthalt (mind. 2 Nächte) die Nacht ab dem Abreisetag sperren, damit die
+    Reinigung Zeit hat. Eintägige Sperren erzeugen keinen Puffer – so kann ein importierter
+    Puffertag nie einen weiteren Puffer auslösen (Mindestaufenthalt ist 2 Nächte)."""
+    return sorted({(e, e + dt.timedelta(days=1)) for s, e, *_ in ranges
+                   if (e - s).days >= 2 and e >= today and is_stay(s, e, today)})
+
+
+def write_puffer(puffer):
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    d = lambda x: x.strftime("%Y%m%d")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gartenstudio Maennedorf//Reinigungstage//DE",
+             "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Gartenstudio Reinigungstage"]
+    for s, e in puffer:
+        lines += ["BEGIN:VEVENT", f"UID:reinigungstag-{d(s)}@gartenstudio", f"DTSTAMP:{now}",
+                  f"DTSTART;VALUE=DATE:{d(s)}", f"DTEND;VALUE=DATE:{d(e)}",
+                  "SUMMARY:Reinigungstag (gesperrt)", "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    with open(OUT_PUFFER, "w", encoding="utf-8", newline="") as f:
+        f.write("\r\n".join(lines) + "\r\n")
+
+
 def main(sources):
     today = dt.date.today()
     ranges, ok = [], 0
@@ -108,11 +131,16 @@ def main(sources):
     # Überlappende Sperren (z. B. Airbnb + Booking für dieselbe Buchung) zusammenfassen,
     # damit Samira jede Reinigung nur einmal sieht. Eintägige Sperren ab heute oder früher
     # (automatische «heute geschlossen»-Sperre der Plattformen) weglassen.
+    puffer = puffertage(ranges, today)
+    if ok == len(sources):  # nur mit allen Quellen, sonst würden Puffertage fälschlich frei
+        write_puffer(puffer)
+    pset = set(puffer)
     raw = [(r[0], r[1]) for r in ranges if is_stay(r[0], r[1], today)
+           and (r[0], r[1]) not in pset  # zurückimportierte Puffertage sind keine Buchung
            and not (r[0] <= today and (r[1] - r[0]).days <= 1)]
     stays = [tuple(x) for x in merge(raw)]
     write_ics(stays)
-    print(f"{len(data['belegt'])} belegte Zeiträume geschrieben, {len(stays)} Aufenthalte im Kalender-Abo.")
+    print(f"{len(data['belegt'])} belegte Zeiträume geschrieben, {len(stays)} Aufenthalte im Kalender-Abo, {len(puffer)} Reinigungstage gesperrt.")
 
 
 if __name__ == "__main__":
