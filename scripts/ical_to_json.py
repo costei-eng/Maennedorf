@@ -87,6 +87,33 @@ def write_ics(stays):
         f.write("\r\n".join(lines) + "\r\n")
 
 
+def alte_puffer():
+    """Startdaten der zuletzt veröffentlichten Reinigungstage (aus privat.ics)."""
+    try:
+        with open(OUT_PUFFER, encoding="utf-8") as f:
+            return {parse_date(m) for m in re.findall(r"DTSTART;VALUE=DATE:(\d{8})", f.read())}
+    except OSError:
+        return set()
+
+
+def bereinigen(ranges, alt):
+    """Verlässliche Aufenthalte bestimmen:
+    - eigene Reinigungstage am Ende eines Eintrags abschneiden (falls eine Plattform sie
+      mit der Buchung zusammenfasst) – verhindert, dass Puffer weiterwandern;
+    - Airbnb-Handsperren («Not available») nur, wenn sie keine echte Buchung überlappen,
+      weil Airbnb nebeneinanderliegende Sperren zu einem Block verbindet."""
+    out = []
+    for s, e, summ in ranges:
+        while (e - dt.timedelta(days=1)) in alt and e - dt.timedelta(days=1) > s:
+            e -= dt.timedelta(days=1)
+        if not (e - s).days == 1 or s not in alt:
+            out.append((s, e, summ))
+    sicher = [r for r in out if "not available" not in r[2].lower() or "airbnb" not in r[2].lower()]
+    weich = [r for r in out if r not in sicher
+             and not any(r[0] < x[1] and x[0] < r[1] for x in sicher)]
+    return sicher + weich
+
+
 def puffertage(ranges, today):
     """Nach jedem Aufenthalt (mind. 2 Nächte) die Nacht ab dem Abreisetag sperren, damit die
     Reinigung Zeit hat. Eintägige Sperren erzeugen keinen Puffer – so kann ein importierter
@@ -114,7 +141,11 @@ def main(sources):
     ranges, ok = [], 0
     for name, src in sources:
         try:
-            ranges += [r for r in events(read_source(src)) if r[1] > today]  # (start, ende, summary)
+            neu = [r for r in events(read_source(src)) if r[1] > today]  # (start, ende, summary)
+            if os.environ.get("DIAGNOSE"):
+                for r in neu:
+                    print(f"  {name}: {r[0]} – {r[1]} {r[2][:30]}")
+            ranges += neu
             ok += 1
         except Exception as exc:  # eine Quelle defekt -> übrige trotzdem nutzen
             code = getattr(exc, "code", "")
@@ -131,6 +162,7 @@ def main(sources):
     # Überlappende Sperren (z. B. Airbnb + Booking für dieselbe Buchung) zusammenfassen,
     # damit Samira jede Reinigung nur einmal sieht. Eintägige Sperren ab heute oder früher
     # (automatische «heute geschlossen»-Sperre der Plattformen) weglassen.
+    ranges = bereinigen(ranges, alte_puffer())
     puffer = puffertage(ranges, today)
     if ok == len(sources):  # nur mit allen Quellen, sonst würden Puffertage fälschlich frei
         write_puffer(puffer)

@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
+    inputs:
+      diagnose:
+        description: "Kalendereinträge im Protokoll zeigen (nur Daten)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -19,6 +24,7 @@ jobs:
         env:
           ICAL_AIRBNB: ${{ secrets.ICAL_AIRBNB }}
           ICAL_BOOKING: ${{ secrets.ICAL_BOOKING }}
+          DIAGNOSE: ${{ github.event.inputs.diagnose }}
         run: python3 scripts/ical_to_json.py
       - name: Änderung speichern
         run: |
