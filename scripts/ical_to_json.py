@@ -106,7 +106,12 @@ def main(sources):
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    stays = sorted({(r[0], r[1]) for r in ranges if is_stay(r[0], r[1], today)})
+    # Überlappende Sperren (z. B. Airbnb + Booking für dieselbe Buchung) zusammenfassen,
+    # damit Samira jede Reinigung nur einmal sieht. Eintägige Sperren ab heute oder früher
+    # (automatische «heute geschlossen»-Sperre der Plattformen) weglassen.
+    raw = [(r[0], r[1]) for r in ranges if is_stay(r[0], r[1], today)
+           and not (r[0] <= today and (r[1] - r[0]).days <= 1)]
+    stays = [tuple(x) for x in merge(raw)]
     write_ics(stays)
     print(f"{len(data['belegt'])} belegte Zeiträume geschrieben, {len(stays)} Aufenthalte im Kalender-Abo.")
 
