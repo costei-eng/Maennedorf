@@ -80,7 +80,6 @@ def write_ics(stays):
                   "BEGIN:VEVENT", f"UID:reinigung-{d(e)}@gartenstudio", f"DTSTAMP:{now}",
                   f"DTSTART;VALUE=DATE:{d(e)}", f"DTEND;VALUE=DATE:{d(e + dt.timedelta(days=1))}",
                   "SUMMARY:Reinigung Gartenstudio (Abreise bis 11 Uhr)",
-                  "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Reinigung Gartenstudio", "TRIGGER:-PT15H", "END:VALARM",
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     with open(OUT_ICS, "w", encoding="utf-8", newline="") as f:
