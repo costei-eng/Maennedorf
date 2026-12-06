@@ -109,9 +109,10 @@ def bereinigen(ranges, alt):
         if not (e - s).days == 1 or s not in alt:
             out.append((s, e, summ))
     sicher = [r for r in out if "not available" not in r[2].lower() or "airbnb" not in r[2].lower()]
-    weich = [r for r in out if r not in sicher
-             and not any(r[0] < x[1] and x[0] < r[1] for x in sicher)]
-    return sicher + weich
+    # Airbnb-Handsperren lösen keine Reinigung/Nachricht aus: Airbnb verbindet nebeneinander
+    # liegende Sperren (inkl. von Hand gesperrter Reinigungstage) zu einem Block, daraus lassen
+    # sich Abreisetage nicht sicher ablesen. Sie bleiben aber in belegung.json (Verfügbarkeit).
+    return sicher
 
 
 def puffertage(ranges, today):
