@@ -1,0 +1,17 @@
+name: Push-Test (ntfy)
+# Von Hand starten: Testmeldung; Antippen öffnet WhatsApp mit Mustertext für Samira.
+on:
+  workflow_dispatch: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testmeldung senden
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          [ -n "$NTFY_TOPIC" ] || { echo "Secret NTFY_TOPIC fehlt"; exit 1; }
+          curl -s -o /dev/null -w "%{http_code}\n" \
+            -H "Title: TEST Maennedorf - an Samira weiterleiten" -H "Tags: broom" \
+            -H "Click: https://wa.me/?text=TEST%20Buchung%20Gartenstudio%3A%2025.12.-28.12.2026%0ABitte%20um%20Reinigung%20am%20Montag%2C%2028.12.2026" \
+            -d "Test: Antippen öffnet WhatsApp mit dem Text. Nicht wirklich senden." "https://ntfy.sh/$NTFY_TOPIC"
