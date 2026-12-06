@@ -54,10 +54,12 @@ const dmy = iso => dm(iso) + iso.slice(0, 4);
 const nr = () => (lies(NUMMER, "") || "").replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^0(?=7)/, "41");
 const wa = text => (nr() ? `https://wa.me/${nr()}` : "https://wa.me/") + "?text=" + encodeURIComponent(text);
 const GRUSS = "\nKuss\nBertram";
-const rbis = a => a.reinigung_bis && a.reinigung_bis !== a.ab ? ` oder ${dm(a.reinigung_bis)}` : "";
-const textNeu = a => `Mein Engel\nBuchung Gartenstudio vom ${dm(a.an)}-${dmy(a.ab)}\nBitte Reinigung am ${dm(a.ab)}${rbis(a)} beauftragen.${GRUSS}`;
-const textStorno = a => `Mein Engel\nDie Buchung Gartenstudio vom ${dm(a.an)}-${dmy(a.ab)} ist storniert, die Reinigung am ${dm(a.ab)} entfällt.${GRUSS}`;
-const textUeb = l => `Mein Engel\nDie nächsten Buchungen im Gartenstudio:\n` + l.map(a => `${dm(a.an)}-${dmy(a.ab)}, Reinigung ${dm(a.ab)}${rbis(a)}`).join("\n") + GRUSS;
+const WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const wt = iso => WT[new Date(iso + "T12:00:00").getDay()];
+const rt = a => `${wt(a.reinigung)} ${dm(a.reinigung)}`;
+const textNeu = a => `Mein Engel\nBuchung Gartenstudio vom ${dm(a.an)}-${dmy(a.ab)}\nBitte Reinigung am ${rt(a)} beauftragen.${GRUSS}`;
+const textStorno = a => `Mein Engel\nDie Buchung Gartenstudio vom ${dm(a.an)}-${dmy(a.ab)} ist storniert, die Reinigung am ${rt(a)} entfällt.${GRUSS}`;
+const textUeb = l => `Mein Engel\nDie nächsten Buchungen im Gartenstudio:\n` + l.map(a => `${dm(a.an)}-${dmy(a.ab)}, Reinigung ${rt(a)}`).join("\n") + GRUSS;
 const key = (t, a) => `${t}:${a.an}:${a.ab}`;
 
 function zeile(a, typ, erledigt) {
@@ -66,7 +68,7 @@ function zeile(a, typ, erledigt) {
   const badge = typ === "storno" ? '<span class="badge storno">storniert</span>'
     : erledigt ? '<span class="badge ok">✓ gesendet</span>' : '<span class="badge neu">neu</span>';
   div.innerHTML = `<div class="info"><div class="daten">${dm(a.an)}–${dmy(a.ab)}${badge}</div>
-    <div class="sub">Reinigung ${dm(a.ab)}${rbis(a)}</div></div>`;
+    <div class="sub">Reinigung ${rt(a)}</div></div>`;
   if (!erledigt) {
     const b = document.createElement("a");
     b.className = "btn" + (typ === "storno" ? " rot" : "");

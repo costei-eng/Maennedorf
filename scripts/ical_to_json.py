@@ -2,7 +2,7 @@
 """Liest die iCal-Exporte (Airbnb, Booking.com) und schreibt belegung.json und belegung.ics.
 
 belegung.ics ist ein Kalender-Abo für Samira: jede Buchung als Termin «Gartenstudio belegt»
-und am Abreisetag ein Termin «Reinigung Gartenstudio».
+und am Reinigungstag (Morgen nach Abreise, nie Sonntag) ein Termin «Reinigung Gartenstudio».
 
 Nur belegte Zeiträume werden gespeichert – keine Gastnamen, keine Buchungsdetails.
 iCal-Links kommen aus Umgebungsvariablen (GitHub-Secrets ICAL_AIRBNB, ICAL_BOOKING),
@@ -68,6 +68,14 @@ def is_stay(start, end, today):
     return (start - today).days < 330 and (end - start).days <= 60
 
 
+def reinigungstag(abreise):
+    """Reinigung am Morgen nach der Abreise, nie an einem Sonntag (dann Montag)."""
+    tag = abreise + dt.timedelta(days=1)
+    if tag.weekday() == 6:
+        tag += dt.timedelta(days=1)
+    return tag
+
+
 def write_ics(stays):
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     d = lambda x: x.strftime("%Y%m%d")
@@ -79,8 +87,8 @@ def write_ics(stays):
                   f"DTSTART;VALUE=DATE:{d(s)}", f"DTEND;VALUE=DATE:{d(e)}",
                   "SUMMARY:Gartenstudio belegt", "TRANSP:TRANSPARENT", "END:VEVENT",
                   "BEGIN:VEVENT", f"UID:reinigung-{d(e)}@gartenstudio", f"DTSTAMP:{now}",
-                  f"DTSTART;VALUE=DATE:{d(e)}", f"DTEND;VALUE=DATE:{d(e + dt.timedelta(days=1))}",
-                  "SUMMARY:Reinigung Gartenstudio (Abreise bis 11 Uhr)",
+                  f"DTSTART;VALUE=DATE:{d(reinigungstag(e))}", f"DTEND;VALUE=DATE:{d(reinigungstag(e) + dt.timedelta(days=1))}",
+                  "SUMMARY:Reinigung Gartenstudio",
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     with open(OUT_ICS, "w", encoding="utf-8", newline="") as f:
@@ -91,7 +99,14 @@ def alte_puffer():
     """Startdaten der zuletzt veröffentlichten Reinigungstage (aus privat.ics)."""
     try:
         with open(OUT_PUFFER, encoding="utf-8") as f:
-            return {parse_date(m) for m in re.findall(r"DTSTART;VALUE=DATE:(\d{8})", f.read())}
+            txt = f.read()
+        naechte = set()
+        for a, b in re.findall(r"DTSTART;VALUE=DATE:(\d{8}).*?DTEND;VALUE=DATE:(\d{8})", txt, re.S):
+            t = parse_date(a)
+            while t < parse_date(b):
+                naechte.add(t)
+                t += dt.timedelta(days=1)
+        return naechte
     except OSError:
         return set()
 
@@ -106,7 +121,8 @@ def bereinigen(ranges, alt):
     for s, e, summ in ranges:
         while (e - dt.timedelta(days=1)) in alt and e - dt.timedelta(days=1) > s:
             e -= dt.timedelta(days=1)
-        if not (e - s).days == 1 or s not in alt:
+        alle = {s + dt.timedelta(days=i) for i in range((e - s).days)}
+        if not alle <= alt:  # reiner, zurückimportierter Reinigungsblock ist keine Buchung
             out.append((s, e, summ))
     sicher = [r for r in out if "not available" not in r[2].lower() or "airbnb" not in r[2].lower()]
     # Airbnb-Handsperren lösen keine Reinigung/Nachricht aus: Airbnb verbindet nebeneinander
@@ -119,7 +135,7 @@ def puffertage(ranges, today):
     """Nach jedem Aufenthalt (mind. 2 Nächte) die Nacht ab dem Abreisetag sperren, damit die
     Reinigung Zeit hat. Eintägige Sperren erzeugen keinen Puffer – so kann ein importierter
     Puffertag nie einen weiteren Puffer auslösen (Mindestaufenthalt ist 2 Nächte)."""
-    return sorted({(e, e + dt.timedelta(days=1)) for s, e, *_ in ranges
+    return sorted({(e, reinigungstag(e)) for s, e, *_ in ranges
                    if (e - s).days >= 2 and e >= today and is_stay(s, e, today)})
 
 
@@ -163,14 +179,12 @@ def write_aufenthalte(stays, puffer, today):
         alt = None
     jetzt = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
     alte = {(a["an"], a["ab"]): a for a in (alt or {}).get("aufenthalte", [])}
-    pstart = {p[0] for p in puffer}
     neu = []
     for s, e in stays:
         if (e - s).days < 2:  # Einzelsperren (privat) brauchen keine Reinigung
             continue
         k = (s.isoformat(), e.isoformat())
-        bis = e + dt.timedelta(days=1) if e in pstart else e
-        neu.append({"an": k[0], "ab": k[1], "reinigung_bis": bis.isoformat(),
+        neu.append({"an": k[0], "ab": k[1], "reinigung": reinigungstag(e).isoformat(),
                     "neu_seit": alte[k]["neu_seit"] if k in alte else (jetzt if alt else None)})
     keys = {(a["an"], a["ab"]) for a in neu}
     grenze = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)).strftime("%Y-%m-%dT%H:%MZ")
