@@ -24,13 +24,14 @@ jobs:
         env:
           ICAL_AIRBNB: ${{ secrets.ICAL_AIRBNB }}
           ICAL_BOOKING: ${{ secrets.ICAL_BOOKING }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DIAGNOSE: ${{ github.event.inputs.diagnose }}
         run: python3 scripts/ical_to_json.py
       - name: Änderung speichern
         run: |
-          git add -N belegung.ics privat.ics 2>/dev/null; git diff --quiet -- belegung.json belegung.ics privat.ics && exit 0
+          git add -N belegung.ics privat.ics aufenthalte.json 2>/dev/null; git diff --quiet -- belegung.json belegung.ics privat.ics aufenthalte.json && exit 0
           git config user.name "belegung-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add belegung.json belegung.ics privat.ics
+          git add belegung.json belegung.ics privat.ics aufenthalte.json
           git commit -m "Belegung aktualisiert"
           git push

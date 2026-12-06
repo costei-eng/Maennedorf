@@ -136,6 +136,62 @@ def write_puffer(puffer):
         f.write("\r\n".join(lines) + "\r\n")
 
 
+OUT_AUF = os.path.join(os.path.dirname(__file__), "..", "aufenthalte.json")
+SEITE = "https://costei-eng.github.io/Maennedorf/reinigung.html"
+
+
+def melden(titel, text):
+    thema = os.environ.get("NTFY_TOPIC", "").strip()
+    if not thema:
+        return
+    req = urllib.request.Request(f"https://ntfy.sh/{thema}", data=text.encode("utf-8"), method="POST",
+                                 headers={"Title": titel, "Click": SEITE, "Tags": "broom"})
+    try:
+        urllib.request.urlopen(req, timeout=20)
+    except Exception as exc:
+        print(f"Push nicht gesendet ({type(exc).__name__})")
+
+
+def write_aufenthalte(stays, puffer, today):
+    """aufenthalte.json für reinigung.html (WhatsApp an Samira) + Push bei neu/storniert.
+    Nur Daten, keine Namen. Erster Lauf = Ausgangslage ohne Meldung."""
+    try:
+        with open(OUT_AUF, encoding="utf-8") as f:
+            alt = json.load(f)
+    except (OSError, ValueError):
+        alt = None
+    jetzt = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    alte = {(a["an"], a["ab"]): a for a in (alt or {}).get("aufenthalte", [])}
+    pstart = {p[0] for p in puffer}
+    neu = []
+    for s, e in stays:
+        if (e - s).days < 2:  # Einzelsperren (privat) brauchen keine Reinigung
+            continue
+        k = (s.isoformat(), e.isoformat())
+        bis = e + dt.timedelta(days=1) if e in pstart else e
+        neu.append({"an": k[0], "ab": k[1], "reinigung_bis": bis.isoformat(),
+                    "neu_seit": alte[k]["neu_seit"] if k in alte else (jetzt if alt else None)})
+    keys = {(a["an"], a["ab"]) for a in neu}
+    grenze = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)).strftime("%Y-%m-%dT%H:%MZ")
+    storno = [{"an": a["an"], "ab": a["ab"], "seit": jetzt} for k, a in alte.items()
+              if k not in keys and dt.date.fromisoformat(a["an"]) > today]
+    storno += [a for a in (alt or {}).get("storniert", []) if (a["an"], a["ab"]) not in keys and a["seit"] >= grenze]
+    storno = list({(a["an"], a["ab"]): a for a in storno}.values())
+    if alt and alt.get("aufenthalte") == neu and alt.get("storniert") == storno:
+        return
+    with open(OUT_AUF, "w", encoding="utf-8") as f:
+        json.dump({"stand": jetzt, "aufenthalte": neu, "storniert": storno}, f, ensure_ascii=False, indent=1)
+    if alt is None:
+        return
+    d = lambda x: dt.date.fromisoformat(x).strftime("%d.%m.")
+    for a in neu:
+        if (a["an"], a["ab"]) not in alte:
+            melden("Neue Buchung Maennedorf", f"{d(a['an'])}-{d(a['ab'])} - Nachricht an Samira bereit")
+    for a in storno:
+        if (a["an"], a["ab"]) in alte:
+            melden("Storno Maennedorf", f"{d(a['an'])}-{d(a['ab'])} - Nachricht an Samira bereit")
+
+
 def main(sources):
     today = dt.date.today()
     ranges, ok = [], 0
@@ -172,6 +228,8 @@ def main(sources):
            and not (r[0] <= today and (r[1] - r[0]).days <= 1)]
     stays = [tuple(x) for x in merge(raw)]
     write_ics(stays)
+    if ok == len(sources):
+        write_aufenthalte(stays, puffer, today)
     print(f"{len(data['belegt'])} belegte Zeiträume geschrieben, {len(stays)} Aufenthalte im Kalender-Abo, {len(puffer)} Reinigungstage gesperrt.")
 
 
