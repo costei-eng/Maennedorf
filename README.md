@@ -35,3 +35,14 @@ Kontakte und WLAN stehen nur verschlüsselt drin (JSON {"kontakte":[...],"wlan":
 Gäste erhalten den Code vor der Anreise. Ändern: `node tools/kontakte_entschluesseln.mjs gaeste/index.html <code>`,
 JSON anpassen, `node tools/kontakte_verschluesseln.mjs <datei.json> <code>` und `LOCKED` ersetzen.
 Code und Klartext nie ins Repo (Code steht in Bertrams OneDrive-Notiz).
+
+## Sprachen (DE/EN/IT/FR, seit 08.12.2026)
+Deutsch steht in `index.html` und `config.js`. Englisch, Italienisch, Französisch stehen in `assets/i18n.js`
+(gleiche Schlüssel `t..` wie die `data-i18n`-Attribute in `index.html`; Preis-Hinweise in derselben Reihenfolge wie `config.js`, Bildtexte nach Dateiname).
+Wird ein deutscher Text geändert, dort alle drei Sprachen nachführen. Sprachlinks: `?lang=en`, `?lang=it`, `?lang=fr`.
+`assets/app.js` ist identisch mit `Pontresina-/pontresina/assets/app.js` – Änderungen in beiden übernehmen.
+Anfrage-Mails an Bertram kommen immer auf Deutsch, mit Sprache des Gastes im Betreff (z. B. [EN]).
+
+## Google
+Strukturdaten (schema.org VacationRental), Vorschaubild für WhatsApp/Social (og:), `sitemap.xml`.
+Nach Einrichten der Google Search Console dort die Sitemap `https://costei-eng.github.io/Maennedorf/sitemap.xml` einreichen.

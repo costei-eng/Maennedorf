@@ -121,3 +121,10 @@ dialog#lightbox::backdrop { background: rgba(0,0,0,.9); }
 .lb-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; font-size: 1.2rem; background: rgba(255,255,255,.85); cursor: pointer; }
 
 [hidden] { display: none !important; }
+
+/* Sprachwahl (DE/EN/IT/FR) oben rechts im Titelbild */
+.hero { position: relative; }
+.langs { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 6px; z-index: 2; }
+.langs button { min-width: 44px; min-height: 40px; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.25);
+  color: #fff; font: 600 .85rem/1 Inter, system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; }
+.langs button.on { background: #fff; color: var(--c-accent); }

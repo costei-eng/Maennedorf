@@ -1,53 +1,101 @@
 (function () {
   "use strict";
+  /* Gleiche Datei in Maennedorf/assets und Pontresina-/pontresina/assets – Änderungen in beiden übernehmen. */
   var C = window.SITE_CONFIG || {};
+  var I = window.I18N || { ui: {} };
   var $ = function (s) { return document.querySelector(s); };
-  var MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  var LANGS = ["de", "en", "it", "fr"];
+  var LOC = { de: "de-CH", en: "en-GB", it: "it-CH", fr: "fr-CH" };
+
+  /* ---------- Sprache: ?lang= → gespeichert → Browser → Deutsch ---------- */
+  var lang = "de";
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var s = null; try { s = localStorage.getItem("site_lang"); } catch (e) {}
+    // Browsersprache nur für Menschen, nicht für Suchmaschinen (sonst indexiert Google die deutsche Seite englisch)
+    var nav = /bot|crawl|spider|slurp|google|bing/i.test(navigator.userAgent) ? "de" : (navigator.language || "de").slice(0, 2);
+    lang = [q, s, nav].filter(function (x) { return LANGS.indexOf(x) >= 0; })[0] || "de";
+  } catch (e) {}
+  var U = function () { return (I.ui && (I.ui[lang] || I.ui.de)) || {}; };
+  var fmt = function (t, o) { return String(t || "").replace(/\{(\w)\}/g, function (_, k) { return o[k]; }); };
+
+  var orig = {};
+  document.querySelectorAll("[data-i18n]").forEach(function (el) { orig[el.getAttribute("data-i18n")] = el.innerHTML; });
+
+  function applyLang() {
+    var d = I[lang] || {};
+    document.documentElement.lang = lang === "de" ? "de-CH" : lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n");
+      el.innerHTML = (lang !== "de" && d[k]) ? d[k] : orig[k];
+    });
+    document.querySelectorAll("#langs button").forEach(function (b) {
+      b.classList.toggle("on", b.value === lang); b.setAttribute("aria-pressed", b.value === lang);
+    });
+    try { localStorage.setItem("site_lang", lang); } catch (e) {}
+    try {
+      var url = new URL(location.href);
+      if (lang === "de") url.searchParams.delete("lang"); else url.searchParams.set("lang", lang);
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {}
+    renderGallery(); renderPrices(); renderCalendar(); renderStand(); renderPlatforms();
+  }
+
+  var langBox = $("#langs");
+  if (langBox) LANGS.forEach(function (l) {
+    var b = document.createElement("button");
+    b.type = "button"; b.value = l; b.textContent = l.toUpperCase(); b.lang = l;
+    b.addEventListener("click", function () { lang = l; applyLang(); });
+    langBox.appendChild(b);
+  });
 
   /* ---------- Galerie ---------- */
   var fotos = C.fotos || [];
   var gallery = $("#gallery");
-  if (fotos.length) {
-    $("#hero").style.backgroundImage =
-      "linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.6)), url('" + fotos[0].datei + "')";
+  var caption = function (f) {
+    var t = lang !== "de" && I[lang] && I[lang].fotos && I[lang].fotos[f.datei.split("/").pop()];
+    return t || f.text || U().foto || "";
+  };
+  if (fotos.length) $("#hero").style.backgroundImage =
+    "linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.6)), url('" + fotos[0].datei + "')";
+  function renderGallery() {
+    gallery.innerHTML = "";
     fotos.forEach(function (f, i) {
       var b = document.createElement("button");
       b.type = "button";
       b.innerHTML = '<img loading="' + (i < 3 ? "eager" : "lazy") + '" alt="">';
       b.querySelector("img").src = f.datei;
-      b.querySelector("img").alt = f.text || "Foto Studio";
+      b.querySelector("img").alt = caption(f);
       b.addEventListener("click", function () { openLightbox(f); });
       gallery.appendChild(b);
-    });
-  } else {
-    ["Titelbild", "Wohn-Schlafzimmer", "Bad", "Garten / Seesicht", "Eingang / Parkplatz"].forEach(function (t) {
-      var d = document.createElement("div");
-      d.className = "ph";
-      d.textContent = "PLATZHALTER – Foto folgt: " + t;
-      gallery.appendChild(d);
     });
   }
   var lb = $("#lightbox");
   function openLightbox(f) {
     lb.querySelector("img").src = f.datei;
-    lb.querySelector("img").alt = f.text || "";
-    lb.querySelector(".lb-caption").textContent = f.text || "";
+    lb.querySelector("img").alt = caption(f);
+    lb.querySelector(".lb-caption").textContent = caption(f);
     if (lb.showModal) lb.showModal();
   }
   lb.addEventListener("click", function (e) { if (e.target === lb || e.target.tagName === "IMG") lb.close(); });
 
   /* ---------- Preise ---------- */
   var P = C.preise;
-  if (P && P.hinweise && P.hinweise.length) {
-    var ul = $("#price-list");
-    P.hinweise.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
-  } else {
-    document.querySelectorAll('[data-needs="preise"]').forEach(function (el) { el.hidden = true; });
+  function renderPrices() {
+    if (!(P && P.hinweise && P.hinweise.length)) {
+      document.querySelectorAll('[data-needs="preise"]').forEach(function (el) { el.hidden = true; });
+      return;
+    }
+    var tr = lang !== "de" && I[lang] && I[lang].preise;
+    var ul = $("#price-list"); ul.innerHTML = "";
+    P.hinweise.forEach(function (t, i) {
+      var li = document.createElement("li"); li.textContent = (tr && tr[i]) || t; ul.appendChild(li);
+    });
   }
 
   /* ---------- Belegung ---------- */
   var busy = {};              // "2026-12-24": true  (belegte Nacht)
-  var offset = 0;             // Monatsverschiebung
+  var offset = 0, stand = null;
   var iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -56,11 +104,12 @@
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var cal = $("#calendar"); cal.innerHTML = "";
     var n = window.matchMedia("(min-width: 600px)").matches ? 4 : 2;
+    var u = U();
     for (var m = 0; m < n; m++) {
       var first = new Date(today.getFullYear(), today.getMonth() + offset + m, 1);
       var box = document.createElement("div"); box.className = "month";
-      var h = "<h3>" + MONATE[first.getMonth()] + " " + first.getFullYear() + "</h3><div class='days'>";
-      ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(function (w) { h += "<span class='wd'>" + w + "</span>"; });
+      var h = "<h3>" + u.monate[first.getMonth()] + " " + first.getFullYear() + "</h3><div class='days'>";
+      u.wt.forEach(function (w) { h += "<span class='wd'>" + w + "</span>"; });
       var lead = (first.getDay() + 6) % 7;
       for (var i = 0; i < lead; i++) h += "<span></span>";
       var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -76,21 +125,34 @@
     }
     $("#cal-prev").disabled = offset <= 0;
   }
+  function renderStand() {
+    if (stand) $("#cal-stand").textContent = U().stand + " " + new Date(stand).toLocaleString(LOC[lang],
+      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
   $("#cal-prev").addEventListener("click", function () { if (offset > 0) { offset--; renderCalendar(); } });
   $("#cal-next").addEventListener("click", function () { if (offset < 12) { offset++; renderCalendar(); } });
 
   fetch("belegung.json", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
-      if (!data || !data.aktualisiert) { $("#cal-placeholder").hidden = false; return; }
+      stand = data && (data.aktualisiert || data.stand);
+      if (!stand) { $("#cal-placeholder").hidden = false; return; }
+      // zwei Formate: ["2026-12-01", …] (einzelne Nächte) oder [["von","bis"], …] (Zeiträume)
       (data.belegt || []).forEach(function (r) {
+        if (typeof r === "string") { busy[r] = true; return; }
         for (var d = parse(r[0]); d < parse(r[1]); d.setDate(d.getDate() + 1)) busy[iso(d)] = true;
       });
-      $("#cal-stand").textContent = "Stand " + new Date(data.aktualisiert).toLocaleString("de-CH",
-        { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      // Lücken zwischen zwei Buchungen, die kürzer als der Mindestaufenthalt sind, sind nicht buchbar
+      var min = (P && P.minNaechte) || 1, gap = [], seen = false;
+      for (var g = new Date(), k = 0; k < 450; k++, g.setDate(g.getDate() + 1)) {
+        if (busy[iso(g)]) {
+          if (seen && gap.length && gap.length < min) gap.forEach(function (x) { busy[x] = true; });
+          seen = true; gap = [];
+        } else gap.push(iso(g));
+      }
     })
     .catch(function () { $("#cal-placeholder").hidden = false; })
-    .then(renderCalendar);
+    .then(function () { renderCalendar(); renderStand(); });
 
   /* ---------- Anfrage ---------- */
   var form = $("#form"), msg = $("#form-msg");
@@ -111,9 +173,9 @@
     var btn = form.querySelector('button[type="submit"]');
     var mail = form.email ? form.email.value.trim() : "";
     if (C.web3formsKey) {
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = "Bitte eine gültige E-Mail-Adresse angeben."; msg.className = "form-msg err"; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return fehler(U().mail);
       if (form.botcheck && form.botcheck.checked) return;
-      btn.disabled = true; msg.textContent = "Wird gesendet …"; msg.className = "form-msg";
+      btn.disabled = true; msg.textContent = U().sending; msg.className = "form-msg";
       fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -121,44 +183,48 @@
           name: form.name.value.trim(), email: mail, message: body + "\n\nE-Mail: " + mail })
       }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.success) throw new Error("nok");
-        msg.textContent = "Vielen Dank! Ihre Anfrage ist angekommen. Wir antworten Ihnen per E-Mail.";
-        msg.className = "form-msg"; form.reset();
-      }).catch(function () {
-        msg.textContent = "Senden hat leider nicht geklappt. Bitte versuchen Sie es später nochmals.";
-        msg.className = "form-msg err";
-      }).then(function () { btn.disabled = false; });
+        msg.textContent = U().ok; msg.className = "form-msg"; form.reset();
+      }).catch(function () { fehler(U().fail); })
+        .then(function () { btn.disabled = false; });
       return;
     }
-    msg.textContent = "Ihr E-Mail-Programm öffnet sich mit der fertigen Anfrage.";
-    msg.className = "form-msg";
+    msg.textContent = U().mailto; msg.className = "form-msg";
     location.href = "mailto:" + C.kontaktEmail + "?subject=" + encodeURIComponent(subject) +
       "&body=" + encodeURIComponent(body);
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!form.von.value || !form.bis.value) return fehler("Bitte An- und Abreise wählen.");
+    var u = U();
+    if (!form.von.value || !form.bis.value) return fehler(u.dates);
     var nights = Math.round((parse(form.bis.value) - parse(form.von.value)) / 864e5);
-    if (P && nights < P.minNaechte) return fehler("Mindestaufenthalt " + P.minNaechte + " Nächte.");
-    if (P && nights > P.maxNaechte) return fehler("Für mehr als " + P.maxNaechte + " Nächte bitte direkt anfragen.");
-    if (!form.name.value.trim()) return fehler("Bitte Ihren Namen angeben.");
+    if (P && nights < P.minNaechte) return fehler(fmt(u.min, { n: P.minNaechte }));
+    if (P && nights > P.maxNaechte) return fehler(fmt(u.max, { n: P.maxNaechte }));
+    if (!form.name.value.trim()) return fehler(u.name);
     for (var d = parse(form.von.value); d < parse(form.bis.value); d.setDate(d.getDate() + 1)) {
-      if (busy[iso(d)]) return fehler("Im gewählten Zeitraum ist das Studio leider schon belegt (" +
-        d.toLocaleDateString("de-CH") + ").");
+      if (busy[iso(d)]) return fehler(fmt(u.busy, { d: d.toLocaleDateString(LOC[lang]) }));
     }
-    if (!C.kontaktEmail && !C.web3formsKey) return fehler("Kontaktadresse folgt in Kürze – bitte bis dahin über Airbnb anfragen.");
+    if (!C.kontaktEmail && !C.web3formsKey) return fehler(u.nokontakt);
+    // Mail an Bertram immer auf Deutsch, mit Sprache des Gastes
     var f = function (s) { return parse(s).toLocaleDateString("de-CH"); };
-    var subject = "Anfrage Gartenstudio Männedorf " + f(form.von.value) + "–" + f(form.bis.value);
-    var body = "Guten Tag\n\nIch interessiere mich für das Gartenstudio:\n" +
-      "Anreise: " + f(form.von.value) + "\nAbreise: " + f(form.bis.value) +
-      " (" + nights + " Nächte)\nGäste: " + form.gaeste.value + "\n\n" +
-      (form.text.value.trim() ? form.text.value.trim() + "\n\n" : "") +
-      "Freundliche Grüsse\n" + form.name.value.trim();
+    var objekt = C.objektName || "Ferienwohnung";
+    var subject = "Anfrage " + objekt + " " + f(form.von.value) + "–" + f(form.bis.value) +
+      (lang !== "de" ? " [" + lang.toUpperCase() + "]" : "");
+    var body = "Neue Direktanfrage über die Website\n\nObjekt: " + objekt +
+      "\nAnreise: " + f(form.von.value) + "\nAbreise: " + f(form.bis.value) +
+      " (" + nights + " Nächte)\nGäste: " + form.gaeste.value +
+      "\nSprache des Gastes: " + lang.toUpperCase() + "\nName: " + form.name.value.trim() + "\n\n" +
+      (form.text.value.trim() ? "Nachricht:\n" + form.text.value.trim() + "\n" : "");
     senden(subject, body);
   });
 
-  var pl = $("#platforms"), links = "";
-  if (C.airbnbUrl) links += '<a href="' + C.airbnbUrl + '" target="_blank" rel="noopener">Auf Airbnb buchen</a>';
-  if (C.bookingUrl) links += '<a href="' + C.bookingUrl + '" target="_blank" rel="noopener">Auf Booking.com buchen</a>';
-  pl.innerHTML = links;
+  function renderPlatforms() {
+    var u = U(), links = "";
+    if (C.airbnbUrl) links += '<a href="' + C.airbnbUrl + '" target="_blank" rel="noopener">' + u.airbnb + '</a>';
+    if (C.bookingUrl) links += '<a href="' + C.bookingUrl + '" target="_blank" rel="noopener">' + u.booking + '</a>';
+    if (C.interhomeUrl) links += '<a href="' + C.interhomeUrl + '" target="_blank" rel="noopener">' + u.interhome + '</a>';
+    $("#platforms").innerHTML = links;
+  }
+
+  applyLang();
 })();
