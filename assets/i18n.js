@@ -51,6 +51,8 @@ window.I18N = {
     t71: "Enquiry", t72: "Arrival", t73: "Departure", t74: "Guests", t75: "Name",
     t76: "E-mail (for our reply)", t77: "Message (optional)", t78: "Send enquiry",
     t79: "Garden Studio Männedorf · Non-smoking house · <a href=\"https://costei-eng.github.io/Pontresina-/pontresina/\">Holiday flat Chesa Romana Pontresina</a>",
+    t80: "Weekly stays and project assignments",
+    t81: "Quiet garden studio with private entrance, workspace, Wi-Fi and reserved parking – 17 minutes to Zurich. 15% off from 7 nights and 30% off from 28 nights. Longer stays on request.",
     preise: ["Prices on request.", "Best price when booking direct: about 10% less than on Airbnb and Booking.com.", "Tourist tax included."],
     fotos: {
       "01_studio.jpg": "Living/sleeping room with double bed 180×200",
@@ -110,6 +112,8 @@ window.I18N = {
     t71: "Richiesta", t72: "Arrivo", t73: "Partenza", t74: "Ospiti", t75: "Nome",
     t76: "E-mail (per la nostra risposta)", t77: "Messaggio (facoltativo)", t78: "Invia richiesta",
     t79: "Studio in giardino Männedorf · Casa non fumatori · <a href=\"https://costei-eng.github.io/Pontresina-/pontresina/\">Appartamento Chesa Romana Pontresina</a>",
+    t80: "Soggiorni settimanali e incarichi di lavoro",
+    t81: "Tranquillo studio in giardino con ingresso indipendente, postazione di lavoro, Wi-Fi e parcheggio riservato – a 17 minuti da Zurigo. Sconto del 15 % da 7 notti e del 30 % da 28 notti. Soggiorni più lunghi su richiesta.",
     preise: ["Prezzi su richiesta.", "Miglior prezzo prenotando direttamente: circa il 10% in meno rispetto ad Airbnb e Booking.com.", "Tassa di soggiorno inclusa."],
     fotos: {
       "01_studio.jpg": "Soggiorno/camera con letto matrimoniale 180×200",
@@ -169,6 +173,8 @@ window.I18N = {
     t71: "Demande", t72: "Arrivée", t73: "Départ", t74: "Personnes", t75: "Nom",
     t76: "E-mail (pour notre réponse)", t77: "Message (facultatif)", t78: "Envoyer une demande",
     t79: "Studio de jardin Männedorf · Maison non-fumeur · <a href=\"https://costei-eng.github.io/Pontresina-/pontresina/\">Appartement Chesa Romana Pontresina</a>",
+    t80: "Séjours à la semaine et missions professionnelles",
+    t81: "Studio de jardin au calme avec entrée indépendante, espace de travail, Wi-Fi et place de parking réservée – à 17 minutes de Zurich. 15 % de réduction dès 7 nuits et 30 % dès 28 nuits. Séjours plus longs sur demande.",
     preise: ["Prix sur demande.", "Meilleur prix en réservation directe : environ 10 % de moins que sur Airbnb et Booking.com.", "Taxe de séjour incluse."],
     fotos: {
       "01_studio.jpg": "Pièce à vivre/chambre avec lit double 180×200",
