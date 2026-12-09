@@ -13,6 +13,9 @@ window.SITE_CONFIG = {
 
   // Web3Forms-Schlüssel (web3forms.com). Ist er gesetzt, geht die Anfrage direkt per Web3Forms
   // an Bertram, die Mailadresse bleibt verborgen und kontaktEmail kann leer bleiben.
+  // Gratis-Storno bei Direktbuchung (Tage vor Anreise), erscheint auf der Danke-Seite
+  stornoTage: 14,
+
   web3formsKey: "41301d19-b551-4ef5-968a-095491fa10aa",
 
   // Buchungs-Links (öffnen am Handy direkt die App)

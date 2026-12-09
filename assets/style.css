@@ -128,3 +128,18 @@ dialog#lightbox::backdrop { background: rgba(0,0,0,.9); }
 .langs button { min-width: 44px; min-height: 40px; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.25);
   color: #fff; font: 600 .85rem/1 Inter, system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; }
 .langs button.on { background: #fff; color: var(--c-accent); }
+
+/* Anfrage hervorheben: Tab gefüllt, fixer Knopf unten (09.12.2026) */
+.tabs a[href="#anfrage"] { order: -1; background: var(--c-accent); color: #fff; font-weight: 600; }
+.sticky-cta {
+  position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20;
+  max-width: 480px; margin: 0 auto; padding: 14px 18px; text-align: center; font-weight: 600; letter-spacing: .03em;
+  background: var(--c-accent); color: #fff; text-decoration: none; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  transform: translateY(160%); transition: transform .25s ease;
+}
+.sticky-cta.on { transform: none; }
+footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+/* Danke-Seite */
+.danke { padding: 32px 0; }
+.danke .box { background: var(--c-card); border-left: 3px solid var(--c-sand); padding: 14px 16px; margin: 0 0 18px; }
+.danke ol { padding-left: 1.2em; } .danke li { margin-bottom: .5em; }

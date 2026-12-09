@@ -169,7 +169,7 @@
   function fehler(t) { msg.textContent = t; msg.className = "form-msg err"; }
 
   /* Versand: mit Web3Forms (Mailadresse bleibt verborgen), sonst Mailprogramm */
-  function senden(subject, body) {
+  function senden(subject, body, info) {
     var btn = form.querySelector('button[type="submit"]');
     var mail = form.email ? form.email.value.trim() : "";
     if (C.web3formsKey) {
@@ -184,6 +184,9 @@
       }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.success) throw new Error("nok");
         msg.textContent = U().ok; msg.className = "form-msg"; form.reset();
+        // Bestätigungsseite (nur Daten/Gäste, keine Personendaten in der Adresse)
+        try { sessionStorage.setItem("anfrage", JSON.stringify(info || {})); } catch (e) {}
+        location.href = "danke.html" + (lang !== "de" ? "?lang=" + lang : "");
       }).catch(function () { fehler(U().fail); })
         .then(function () { btn.disabled = false; });
       return;
@@ -215,7 +218,7 @@
       " (" + nights + " Nächte)\nGäste: " + form.gaeste.value +
       "\nSprache des Gastes: " + lang.toUpperCase() + "\nName: " + form.name.value.trim() + "\n\n" +
       (form.text.value.trim() ? "Nachricht:\n" + form.text.value.trim() + "\n" : "");
-    senden(subject, body);
+    senden(subject, body, { von: form.von.value, bis: form.bis.value, n: nights, g: form.gaeste.value });
   });
 
   function renderPlatforms() {
@@ -225,6 +228,23 @@
     if (C.interhomeUrl) links += '<a href="' + C.interhomeUrl + '" target="_blank" rel="noopener">' + u.interhome + '</a>';
     $("#platforms").innerHTML = links;
   }
+
+  /* ---------- fixer Anfrage-Knopf ---------- */
+  var cta = document.createElement("a");
+  cta.className = "sticky-cta"; cta.href = "#anfrage";
+  document.body.appendChild(cta);
+  function ctaText() { cta.textContent = U().cta || "Verfügbarkeit anfragen · Bestpreis direkt"; }
+  if ("IntersectionObserver" in window) {
+    var vis = { hero: true, anfrage: false };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { vis[e.target.id] = e.isIntersecting; });
+      cta.classList.toggle("on", !vis.hero && !vis.anfrage);
+    });
+    ["#hero", "#anfrage"].forEach(function (q) { if ($(q)) io.observe($(q)); });
+  }
+  var _apply = applyLang;
+  applyLang = function () { _apply(); ctaText(); };
+  document.querySelectorAll("#langs button").forEach(function (b) { b.addEventListener("click", ctaText); });
 
   applyLang();
 })();

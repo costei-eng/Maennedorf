@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta name="robots" content="noindex"/>
+<title>Vielen Dank für Ihre Anfrage</title>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="assets/style.css" rel="stylesheet"/>
+<script src="config.js"></script>
+</head>
+<body>
+<!-- Bestätigungsseite nach dem Anfrageformular. Identisch in Maennedorf/danke.html und Pontresina-/pontresina/danke.html. -->
+<header class="hero" id="hero" style="min-height:34vh">
+<div class="hero-text"><p class="eyebrow" id="obj"></p><h1 id="h"></h1><p class="lead" id="lead"></p></div>
+</header>
+<main><section class="danke">
+<div class="box" id="sum" hidden></div>
+<h2 id="h2"></h2>
+<ol id="steps"></ol>
+<p class="note" id="spam"></p>
+<a class="btn btn-block" id="back" href="./"></a>
+</section></main>
+<footer><p id="foot"></p></footer>
+<script>
+(function () {
+  var C = window.SITE_CONFIG || {}, L = ["de", "en", "it", "fr"], LOC = ["de-CH", "en-GB", "it-CH", "fr-CH"];
+  var q = new URLSearchParams(location.search).get("lang"), s = null;
+  try { s = localStorage.getItem("site_lang"); } catch (e) {}
+  var i = Math.max(0, L.indexOf([q, s].filter(function (x) { return L.indexOf(x) >= 0; })[0] || "de"));
+  var st = C.stornoTage || 30;
+  var T = {
+    h: ["Vielen Dank für Ihre Anfrage!", "Thank you for your enquiry!", "Grazie per la vostra richiesta!", "Merci pour votre demande !"],
+    lead: ["Ihre Anfrage ist bei uns angekommen.", "Your enquiry has reached us.", "La vostra richiesta ci è arrivata.", "Votre demande nous est bien parvenue."],
+    sum: ["Ihre Anfrage", "Your enquiry", "La vostra richiesta", "Votre demande"],
+    n: ["Nächte", "nights", "notti", "nuits"], g: ["Gäste", "guests", "ospiti", "personnes"],
+    h2: ["So geht es weiter", "What happens next", "Come procediamo", "La suite"],
+    steps: [
+      ["Wir prüfen die Verfügbarkeit und antworten Ihnen per E-Mail mit einem persönlichen Angebot (Bestpreis bei Direktbuchung).",
+       "Mit dem Mietvertrag erhalten Sie eine Rechnung für die Anzahlung von 30 %. Sobald sie bezahlt ist, ist Ihre Buchung fest.",
+       "Kostenlose Stornierung bis " + st + " Tage vor Anreise. Die Anreise-Informationen erhalten Sie einige Tage vor Ihrem Aufenthalt."],
+      ["We check availability and reply by e-mail with a personal offer (best price for direct bookings).",
+       "Together with the rental agreement you receive an invoice for a 30 % deposit. Once paid, your booking is confirmed.",
+       "Free cancellation up to " + st + " days before arrival. You will receive the arrival information a few days before your stay."],
+      ["Verifichiamo la disponibilità e vi rispondiamo via e-mail con un'offerta personale (miglior prezzo per la prenotazione diretta).",
+       "Con il contratto di locazione riceverete una fattura per l'acconto del 30 %. Una volta pagato, la prenotazione è confermata.",
+       "Cancellazione gratuita fino a " + st + " giorni prima dell'arrivo. Le informazioni per l'arrivo vi giungeranno qualche giorno prima del soggiorno."],
+      ["Nous vérifions la disponibilité et vous répondons par e-mail avec une offre personnelle (meilleur prix en réservation directe).",
+       "Avec le contrat de location, vous recevez une facture pour un acompte de 30 %. Dès son paiement, votre réservation est confirmée.",
+       "Annulation gratuite jusqu'à " + st + " jours avant l'arrivée. Les informations d'arrivée vous parviennent quelques jours avant votre séjour."]
+    ],
+    spam: ["Keine Antwort erhalten? Bitte auch den Spam-Ordner prüfen.", "No reply? Please also check your spam folder.", "Nessuna risposta? Controllate anche la cartella spam.", "Pas de réponse ? Pensez à vérifier vos courriers indésirables."],
+    back: ["Zurück zur Wohnung", "Back to the apartment", "Torna all'appartamento", "Retour au logement"]
+  };
+  var $ = function (x) { return document.getElementById(x); };
+  document.documentElement.lang = i ? L[i] : "de-CH";
+  document.title = T.h[i];
+  $("obj").textContent = C.objektName || "";
+  $("h").textContent = T.h[i]; $("lead").textContent = T.lead[i]; $("h2").textContent = T.h2[i];
+  $("steps").innerHTML = T.steps[i].map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  $("spam").textContent = T.spam[i]; $("back").textContent = T.back[i];
+  $("back").href = "./" + (i ? "?lang=" + L[i] : "");
+  $("foot").textContent = C.objektName || "";
+  try {
+    var a = JSON.parse(sessionStorage.getItem("anfrage") || "null");
+    if (a && a.von && a.bis) {
+      var f = function (d) { return new Date(d + "T12:00:00").toLocaleDateString(LOC[i], { weekday: "short", day: "numeric", month: "long", year: "numeric" }); };
+      $("sum").innerHTML = "<strong>" + T.sum[i] + "</strong><br>" + f(a.von) + " – " + f(a.bis) +
+        "<br>" + a.n + " " + T.n[i] + " · " + a.g + " " + T.g[i];
+      $("sum").hidden = false;
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
