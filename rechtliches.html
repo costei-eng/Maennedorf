@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta name="robots" content="noindex, follow"/>
+<title>Impressum und Datenschutz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="assets/style.css" rel="stylesheet"/>
+<script src="config.js"></script>
+</head>
+<body>
+<!-- Impressum + Datenschutz. Identisch in Maennedorf/rechtliches.html und Pontresina-/pontresina/rechtliches.html.
+     Anbieter/Adresse: config.js → impressum. Texte: unten im Block T (DE/EN/IT/FR immer gleich ändern). -->
+<header class="hero" id="hero" style="min-height:26vh">
+<div aria-label="Sprache / Language" class="langs" id="langs"></div>
+<div class="hero-text"><p class="eyebrow" id="obj"></p><h1 id="h"></h1></div>
+</header>
+<main><section class="danke" id="inhalt"></section>
+<a class="btn btn-block" id="back" href="./"></a></main>
+<footer><p id="foot"></p></footer>
+<script>
+(function () {
+  var C = window.SITE_CONFIG || {}, IM = C.impressum || {}, L = ["de", "en", "it", "fr"];
+  var q = new URLSearchParams(location.search).get("lang"), s = null;
+  try { s = localStorage.getItem("site_lang"); } catch (e) {}
+  var i = Math.max(0, L.indexOf([q, s].filter(function (x) { return L.indexOf(x) >= 0; })[0] || "de"));
+  var adr = (IM.name || "") + "<br>" + (IM.strasse || "") + "<br>" + (IM.ort || "") + "<br>" + ["Schweiz", "Switzerland", "Svizzera", "Suisse"][i];
+  var form = '<a href="./' + (i ? "?lang=" + L[i] : "") + '#anfrage">' + ["Anfrageformular", "enquiry form", "modulo di richiesta", "formulaire de demande"][i] + "</a>";
+  var T = [
+  /* DE */ ["Impressum und Datenschutz", [
+    ["Impressum", "Vermieter und verantwortlich für diese Website:<br>" + adr + "<br><br>Kontakt: über das " + form + ". Telefonnummern erhalten Gäste mit der Buchungsbestätigung."],
+    ["Haftung", "Die Angaben auf dieser Website werden sorgfältig gepflegt, sind aber ohne Gewähr. Verbindlich sind Angebot und Mietvertrag. Für Inhalte verlinkter Websites sind deren Betreiber verantwortlich."],
+    ["Datenschutz", "Wir bearbeiten Personendaten nach dem Schweizer Datenschutzgesetz (DSG) und nur, soweit es für Ihre Anfrage und Buchung nötig ist. Verantwortlich ist der oben genannte Vermieter."],
+    ["Anfrageformular", "Wenn Sie eine Anfrage senden, übermitteln Sie Name, E-Mail-Adresse, Reisedaten, Anzahl Gäste und Ihre Nachricht. Diese Angaben werden über den Dienst Web3Forms per E-Mail an uns weitergeleitet; dabei können Daten auch ausserhalb der Schweiz (z. B. in der EU oder den USA) bearbeitet werden. Wir verwenden die Angaben nur, um Ihre Anfrage zu beantworten und eine Buchung abzuwickeln. Anfragen ohne Buchung löschen wir spätestens nach 12 Monaten; Buchungsunterlagen bewahren wir so lange auf, wie es das Gesetz verlangt (in der Regel 10 Jahre)."],
+    ["Hosting und Schriften", "Die Website liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technische Daten wie IP-Adresse, Zeitpunkt und Browser, um die Seite auszuliefern und vor Missbrauch zu schützen. Schriften werden von Google Fonts (Google, USA) geladen; dabei wird Ihre IP-Adresse an Google übermittelt."],
+    ["Keine Cookies, kein Tracking", "Wir setzen keine Cookies und keine Analyse- oder Werbewerkzeuge ein. Im Browser gespeichert werden nur Ihre Spracheinstellung und – bis zum Schliessen des Fensters – die Reisedaten für die Bestätigungsseite. Diese Angaben bleiben auf Ihrem Gerät."],
+    ["Externe Links", "Links zu Airbnb, aava.ch oder anderen Websites führen zu Angeboten Dritter. Dort gelten deren Datenschutzbestimmungen."],
+    ["Ihre Rechte", "Sie können jederzeit Auskunft über Ihre Daten verlangen sowie deren Berichtigung oder Löschung. Schreiben Sie uns über das " + form + "."]
+  ], "Stand: Dezember 2026", "Zurück zur Wohnung"],
+  /* EN */ ["Legal notice and privacy", [
+    ["Legal notice", "Landlord and responsible for this website:<br>" + adr + "<br><br>Contact: via the " + form + ". Guests receive phone numbers with the booking confirmation."],
+    ["Liability", "The information on this website is maintained with care but without guarantee. The offer and rental agreement are binding. The operators of linked websites are responsible for their content."],
+    ["Privacy", "We process personal data in accordance with the Swiss Federal Act on Data Protection (FADP) and only as far as needed for your enquiry and booking. The landlord named above is responsible."],
+    ["Enquiry form", "When you send an enquiry, you submit your name, e-mail address, travel dates, number of guests and your message. This information is forwarded to us by e-mail via the Web3Forms service; data may also be processed outside Switzerland (e.g. in the EU or the USA). We use it only to answer your enquiry and to handle a booking. Enquiries without a booking are deleted after 12 months at the latest; booking records are kept as long as the law requires (usually 10 years)."],
+    ["Hosting and fonts", "The website is hosted on GitHub Pages (GitHub Inc., USA). When you visit it, GitHub processes technical data such as IP address, time and browser to deliver the page and protect it from abuse. Fonts are loaded from Google Fonts (Google, USA), which transmits your IP address to Google."],
+    ["No cookies, no tracking", "We use no cookies and no analytics or advertising tools. Only your language setting and – until you close the window – the travel dates for the confirmation page are stored in your browser. This information stays on your device."],
+    ["External links", "Links to Airbnb, aava.ch or other websites lead to third-party services, whose own privacy policies apply."],
+    ["Your rights", "You may request information about your data and its correction or deletion at any time. Write to us via the " + form + "."]
+  ], "Last updated: December 2026", "Back to the apartment"],
+  /* IT */ ["Note legali e privacy", [
+    ["Note legali", "Locatore e responsabile di questo sito:<br>" + adr + "<br><br>Contatto: tramite il " + form + ". Gli ospiti ricevono i numeri di telefono con la conferma di prenotazione."],
+    ["Responsabilità", "Le informazioni su questo sito sono curate con attenzione, ma senza garanzia. Fanno fede l'offerta e il contratto di locazione. Dei contenuti dei siti collegati rispondono i rispettivi gestori."],
+    ["Protezione dei dati", "Trattiamo i dati personali secondo la legge svizzera sulla protezione dei dati (LPD) e solo nella misura necessaria per la vostra richiesta e prenotazione. Responsabile è il locatore indicato sopra."],
+    ["Modulo di richiesta", "Inviando una richiesta trasmettete nome, indirizzo e-mail, date del viaggio, numero di ospiti e il vostro messaggio. Questi dati ci vengono inoltrati via e-mail tramite il servizio Web3Forms; possono essere trattati anche fuori dalla Svizzera (ad es. nell'UE o negli USA). Li usiamo solo per rispondere alla richiesta e gestire la prenotazione. Le richieste senza prenotazione vengono cancellate al più tardi dopo 12 mesi; i documenti di prenotazione sono conservati per il periodo previsto dalla legge (di norma 10 anni)."],
+    ["Hosting e caratteri", "Il sito è ospitato su GitHub Pages (GitHub Inc., USA). Alla visita GitHub tratta dati tecnici come indirizzo IP, ora e browser per fornire la pagina e proteggerla da abusi. I caratteri sono caricati da Google Fonts (Google, USA); in questo modo il vostro indirizzo IP viene trasmesso a Google."],
+    ["Nessun cookie, nessun tracciamento", "Non usiamo cookie né strumenti di analisi o pubblicità. Nel browser vengono salvate solo la lingua scelta e – fino alla chiusura della finestra – le date del viaggio per la pagina di conferma. Questi dati restano sul vostro dispositivo."],
+    ["Link esterni", "I link ad Airbnb, aava.ch o altri siti portano a servizi di terzi, per i quali valgono le rispettive informative sulla privacy."],
+    ["I vostri diritti", "Potete chiedere in ogni momento informazioni sui vostri dati, la loro rettifica o cancellazione. Scriveteci tramite il " + form + "."]
+  ], "Aggiornato: dicembre 2026", "Torna all'appartamento"],
+  /* FR */ ["Mentions légales et confidentialité", [
+    ["Mentions légales", "Loueur et responsable de ce site :<br>" + adr + "<br><br>Contact : via le " + form + ". Les hôtes reçoivent les numéros de téléphone avec la confirmation de réservation."],
+    ["Responsabilité", "Les informations de ce site sont tenues à jour avec soin, mais sans garantie. Seuls l'offre et le contrat de location font foi. Les exploitants des sites liés sont responsables de leur contenu."],
+    ["Protection des données", "Nous traitons les données personnelles conformément à la loi suisse sur la protection des données (LPD) et uniquement dans la mesure nécessaire à votre demande et à votre réservation. Le responsable est le loueur indiqué ci-dessus."],
+    ["Formulaire de demande", "En envoyant une demande, vous transmettez votre nom, votre adresse e-mail, vos dates de séjour, le nombre de personnes et votre message. Ces données nous sont transmises par e-mail via le service Web3Forms ; elles peuvent aussi être traitées hors de Suisse (p. ex. dans l'UE ou aux États-Unis). Nous les utilisons uniquement pour répondre à votre demande et gérer une réservation. Les demandes sans réservation sont supprimées au plus tard après 12 mois ; les documents de réservation sont conservés aussi longtemps que la loi l'exige (en général 10 ans)."],
+    ["Hébergement et polices", "Le site est hébergé sur GitHub Pages (GitHub Inc., États-Unis). Lors de la visite, GitHub traite des données techniques comme l'adresse IP, l'heure et le navigateur pour fournir la page et la protéger contre les abus. Les polices sont chargées depuis Google Fonts (Google, États-Unis), ce qui transmet votre adresse IP à Google."],
+    ["Pas de cookies, pas de suivi", "Nous n'utilisons ni cookies ni outils d'analyse ou de publicité. Seuls votre choix de langue et – jusqu'à la fermeture de la fenêtre – les dates de séjour pour la page de confirmation sont enregistrés dans votre navigateur. Ces données restent sur votre appareil."],
+    ["Liens externes", "Les liens vers Airbnb, aava.ch ou d'autres sites mènent à des services tiers, soumis à leurs propres règles de confidentialité."],
+    ["Vos droits", "Vous pouvez à tout moment demander des informations sur vos données, leur rectification ou leur suppression. Écrivez-nous via le " + form + "."]
+  ], "Mise à jour : décembre 2026", "Retour au logement"]
+  ][i];
+  var $ = function (x) { return document.getElementById(x); };
+  document.documentElement.lang = i ? L[i] : "de-CH";
+  document.title = T[0] + " – " + (C.objektName || "");
+  $("obj").textContent = C.objektName || ""; $("h").textContent = T[0];
+  $("inhalt").innerHTML = T[1].map(function (b, k) {
+    return "<h2" + (k === 2 ? ' id="datenschutz"' : "") + ">" + b[0] + "</h2><p>" + b[1] + "</p>";
+  }).join("") + '<p class="note">' + T[2] + "</p>";
+  $("back").textContent = T[3]; $("back").href = "./" + (i ? "?lang=" + L[i] : "");
+  $("foot").textContent = C.objektName || "";
+  $("langs").innerHTML = L.map(function (l, k) { return '<button type="button" value="' + l + '"' + (k === i ? ' class="on"' : "") + ">" + l.toUpperCase() + "</button>"; }).join("");
+  $("langs").addEventListener("click", function (e) {
+    if (e.target.value) { try { localStorage.setItem("site_lang", e.target.value); } catch (x) {} location.search = "?lang=" + e.target.value; }
+  });
+  if (location.hash) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

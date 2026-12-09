@@ -5,6 +5,8 @@
  */
 window.I18N = {
   en: {
+    tlegal: "<a href=\"https://aava.ch/unterkunft/\">aava.ch</a> · <a href=\"rechtliches.html?lang=en\">Legal notice &amp; privacy</a>",
+    tds: "We only use your details for your enquiry – <a href=\"rechtliches.html?lang=en#datenschutz\">privacy policy</a>.",
     t01: "Männedorf on Lake Zurich",
     t02: "Quiet garden studio near the lake",
     t03: "17 minutes to Zurich by S-Bahn · for 1–2 guests",
@@ -53,7 +55,7 @@ window.I18N = {
     t79: "Garden Studio Männedorf · Non-smoking house · <a href=\"https://costei-eng.github.io/Pontresina-/pontresina/\">Holiday flat Chesa Romana Pontresina</a>",
     t80: "Weekly stays and project assignments",
     t81: "Quiet garden studio with private entrance, workspace, Wi-Fi and reserved parking – 17 minutes to Zurich. 15% off from 7 nights and 30% off from 28 nights. Longer stays on request.",
-    preise: ["Prices on request.", "Best price when booking direct: about 10% less than on Airbnb and Booking.com.", "Tourist tax included."],
+    preise: ["Prices on request.", "Best price when booking direct: about 10% less than on Airbnb and Booking.com.", "Tourist tax included.", "15% off from 7 nights and 30% off from 28 nights.", "Free cancellation up to 14 days before arrival.", "Direct booking: 30% deposit on booking, security deposit CHF 300 (refunded after departure)."],
     fotos: {
       "01_studio.jpg": "Living/sleeping room with double bed 180×200",
       "02_wohnraum.jpg": "Seating area with TV and window to the garden",
@@ -66,6 +68,8 @@ window.I18N = {
     }
   },
   it: {
+    tlegal: "<a href=\"https://aava.ch/unterkunft/\">aava.ch</a> · <a href=\"rechtliches.html?lang=it\">Note legali e privacy</a>",
+    tds: "Usiamo i vostri dati solo per la richiesta – <a href=\"rechtliches.html?lang=it#datenschutz\">informativa privacy</a>.",
     t01: "Männedorf sul Lago di Zurigo",
     t02: "Tranquillo studio in giardino vicino al lago",
     t03: "17 minuti da Zurigo con la S-Bahn · per 1–2 ospiti",
@@ -114,7 +118,7 @@ window.I18N = {
     t79: "Studio in giardino Männedorf · Casa non fumatori · <a href=\"https://costei-eng.github.io/Pontresina-/pontresina/\">Appartamento Chesa Romana Pontresina</a>",
     t80: "Soggiorni settimanali e incarichi di lavoro",
     t81: "Tranquillo studio in giardino con ingresso indipendente, postazione di lavoro, Wi-Fi e parcheggio riservato – a 17 minuti da Zurigo. Sconto del 15 % da 7 notti e del 30 % da 28 notti. Soggiorni più lunghi su richiesta.",
-    preise: ["Prezzi su richiesta.", "Miglior prezzo prenotando direttamente: circa il 10% in meno rispetto ad Airbnb e Booking.com.", "Tassa di soggiorno inclusa."],
+    preise: ["Prezzi su richiesta.", "Miglior prezzo prenotando direttamente: circa il 10% in meno rispetto ad Airbnb e Booking.com.", "Tassa di soggiorno inclusa.", "Il 15% in meno da 7 notti e il 30% in meno da 28 notti.", "Cancellazione gratuita fino a 14 giorni prima dell'arrivo.", "Prenotazione diretta: acconto del 30% alla prenotazione, cauzione CHF 300 (rimborsata dopo la partenza)."],
     fotos: {
       "01_studio.jpg": "Soggiorno/camera con letto matrimoniale 180×200",
       "02_wohnraum.jpg": "Angolo salotto con TV e finestra sul giardino",
@@ -127,6 +131,8 @@ window.I18N = {
     }
   },
   fr: {
+    tlegal: "<a href=\"https://aava.ch/unterkunft/\">aava.ch</a> · <a href=\"rechtliches.html?lang=fr\">Mentions légales &amp; confidentialité</a>",
+    tds: "Vos données servent uniquement à votre demande – <a href=\"rechtliches.html?lang=fr#datenschutz\">protection des données</a>.",
     t01: "Männedorf au bord du lac de Zurich",
     t02: "Studio au calme dans le jardin, près du lac",
     t03: "17 minutes de Zurich en S-Bahn · pour 1–2 personnes",
@@ -175,7 +181,7 @@ window.I18N = {
     t79: "Studio de jardin Männedorf · Maison non-fumeur · <a href=\"https://costei-eng.github.io/Pontresina-/pontresina/\">Appartement Chesa Romana Pontresina</a>",
     t80: "Séjours à la semaine et missions professionnelles",
     t81: "Studio de jardin au calme avec entrée indépendante, espace de travail, Wi-Fi et place de parking réservée – à 17 minutes de Zurich. 15 % de réduction dès 7 nuits et 30 % dès 28 nuits. Séjours plus longs sur demande.",
-    preise: ["Prix sur demande.", "Meilleur prix en réservation directe : environ 10 % de moins que sur Airbnb et Booking.com.", "Taxe de séjour incluse."],
+    preise: ["Prix sur demande.", "Meilleur prix en réservation directe : environ 10 % de moins que sur Airbnb et Booking.com.", "Taxe de séjour incluse.", "15 % de moins dès 7 nuits et 30 % dès 28 nuits.", "Annulation gratuite jusqu'à 14 jours avant l'arrivée.", "Réservation directe : acompte de 30 % à la réservation, caution de CHF 300 (remboursée après le départ)."],
     fotos: {
       "01_studio.jpg": "Pièce à vivre/chambre avec lit double 180×200",
       "02_wohnraum.jpg": "Coin salon avec TV et fenêtre sur le jardin",
