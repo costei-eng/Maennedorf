@@ -40,6 +40,26 @@ section h2{font-size:28px;margin-bottom:12px}
 .lockf input{flex:1 1 160px;font:inherit;padding:11px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:10px 10px 0 0;min-height:44px}
 .err{color:var(--red);margin:6px 0 0}
 #wlan{padding-top:20px}#wlan .c{border-left:0;border-top:4px solid var(--accent);padding:18px}#wlan h3{font-size:26px}#wlan b{font-size:19px;color:var(--head)}
+.c{position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{border:1px solid var(--accent);background:transparent;color:var(--head);padding:8px 14px;min-height:42px;font:600 14px Inter,sans-serif;cursor:pointer}
+.chips button.on{background:var(--accent);color:#fff}
+.fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;color:var(--red);font-size:24px;cursor:pointer}
+.c h3{padding-right:40px}
+.tag{display:inline-block;background:var(--chip);color:var(--muted);font-size:13px;padding:2px 8px;margin-bottom:6px}
+.addr{color:var(--muted);font-size:14px;margin-top:4px}
+.empty{color:var(--muted)}
+.gfw{margin-top:12px}
+.gf{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.gf input,.gf select,.gf textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-height:44px;width:100%}
+.gf .gf-bot{display:none}
+.gf-send{align-self:flex-start;background:var(--accent);color:#fff;border:0;font:600 15px Inter,sans-serif;padding:10px 18px;min-height:44px;cursor:pointer}
+.gf-send:disabled{opacity:.6}
+.gf-stars{display:flex;gap:4px}
+.gf-star{border:0;background:transparent;font-size:34px;line-height:1;color:var(--sand);cursor:pointer;padding:4px;min-width:44px;min-height:44px}
+.gf-star.on{color:#c9a227}
+.gf-msg{margin:0;color:var(--muted)}.gf-msg.err{color:var(--red)}
+.gf-done{color:var(--head);font-weight:600}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -53,12 +73,96 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px cal
 <main id="main"></main>
 <footer id="foot"></footer>
 <script>
+/* Gäste-Formulare (Kontakt + Feedback) über Web3Forms. Identischer Block in Pontresina-/index.html und Maennedorf/gaeste/index.html – Änderungen in beiden übernehmen. Mail an Bertram immer auf Deutsch. */
+var GF = (function () {
+  var KEY = "41301d19-b551-4ef5-968a-095491fa10aa";
+  var T = {
+    kT: ["✉️ Nachricht an uns", "✉️ Message to us", "✉️ Messaggio per noi", "✉️ Message pour nous"],
+    kP: ["Frage, Wunsch oder etwas defekt? Schreiben Sie uns – wir melden uns rasch. Im Notfall bitte anrufen.", "A question, a wish or something broken? Write to us – we will reply quickly. In an emergency, please call.", "Una domanda, un desiderio o qualcosa di guasto? Scriveteci – rispondiamo presto. In caso di emergenza, chiamate.", "Une question, un souhait ou quelque chose en panne ? Écrivez-nous – nous répondons vite. En cas d'urgence, appelez."],
+    topic: ["Anliegen", "Topic", "Argomento", "Sujet"],
+    topics: [["Frage", "Etwas defekt oder fehlt", "Wunsch", "Anderes"], ["Question", "Something broken or missing", "Request", "Other"], ["Domanda", "Qualcosa è guasto o manca", "Desiderio", "Altro"], ["Question", "Quelque chose est en panne ou manque", "Souhait", "Autre"]],
+    msg: ["Ihre Nachricht", "Your message", "Il vostro messaggio", "Votre message"],
+    name: ["Name", "Name", "Nome", "Nom"],
+    reach: ["E-Mail oder Telefon (für die Antwort)", "Email or phone (for our reply)", "E-mail o telefono (per la risposta)", "E-mail ou téléphone (pour la réponse)"],
+    send: ["Senden", "Send", "Invia", "Envoyer"],
+    sending: ["Wird gesendet …", "Sending …", "Invio in corso …", "Envoi en cours …"],
+    ok: ["Danke! Ihre Nachricht ist bei uns angekommen.", "Thank you! Your message has reached us.", "Grazie! Il messaggio ci è arrivato.", "Merci ! Votre message nous est parvenu."],
+    fail: ["Senden hat nicht geklappt. Bitte später nochmals versuchen.", "Sending failed. Please try again later.", "Invio non riuscito. Riprovate più tardi.", "L'envoi a échoué. Veuillez réessayer plus tard."],
+    need: ["Bitte Nachricht und Kontakt ausfüllen.", "Please fill in your message and contact.", "Compilate messaggio e contatto.", "Veuillez remplir le message et le contact."],
+    fT: ["⭐ Ihr Feedback", "⭐ Your feedback", "⭐ Il vostro feedback", "⭐ Votre avis"],
+    fP: ["Wie hat es Ihnen gefallen? Sterne antippen genügt – ein Kommentar freut uns zusätzlich.", "How did you like it? Tapping the stars is enough – a comment is a welcome bonus.", "Vi è piaciuto? Basta toccare le stelle – un commento ci fa ancora più piacere.", "Votre séjour vous a plu ? Touchez les étoiles – un commentaire nous fait encore plus plaisir."],
+    fMsg: ["Was war gut, was können wir besser machen? (freiwillig)", "What was good, what could we improve? (optional)", "Cosa vi è piaciuto, cosa possiamo migliorare? (facoltativo)", "Qu'est-ce qui était bien, que pouvons-nous améliorer ? (facultatif)"],
+    fName: ["Name (freiwillig)", "Name (optional)", "Nome (facoltativo)", "Nom (facultatif)"],
+    stars: ["Bitte zuerst Sterne wählen.", "Please choose the stars first.", "Scegliete prima le stelle.", "Choisissez d'abord les étoiles."],
+    fOk: ["Herzlichen Dank für Ihr Feedback!", "Thank you very much for your feedback!", "Grazie mille per il feedback!", "Merci beaucoup pour votre avis !"]
+  };
+  var LG = ["de", "en", "it", "fr"];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function html(kind, l) {
+    var bot = '<input type="checkbox" name="botcheck" class="gf-bot" tabindex="-1" autocomplete="off" aria-hidden="true">';
+    if (kind === "feedback") {
+      var st = ""; for (var i = 1; i <= 5; i++) st += '<button type="button" class="gf-star" data-s="' + i + '" aria-label="' + i + '">☆</button>';
+      return '<div class="c gf-box"><h3>' + T.fT[l] + "</h3><p>" + T.fP[l] + '</p><form class="gf" data-kind="feedback" novalidate>' + bot +
+        '<div class="gf-stars">' + st + '</div><input type="hidden" name="sterne" value="">' +
+        '<textarea name="text" rows="3" placeholder="' + T.fMsg[l] + '" aria-label="' + T.fMsg[l] + '"></textarea>' +
+        '<input name="name" type="text" autocomplete="name" placeholder="' + T.fName[l] + '" aria-label="' + T.fName[l] + '">' +
+        '<button type="submit" class="gf-send">' + T.send[l] + '</button><p class="gf-msg" role="status"></p></form></div>';
+    }
+    var opts = T.topics[l].map(function (t, i) { return '<option value="' + i + '">' + t + "</option>"; }).join("");
+    return '<div class="c gf-box"><h3>' + T.kT[l] + "</h3><p>" + T.kP[l] + '</p><form class="gf" data-kind="kontakt" novalidate>' + bot +
+      '<select name="topic" aria-label="' + T.topic[l] + '">' + opts + "</select>" +
+      '<textarea name="text" rows="4" placeholder="' + T.msg[l] + '" aria-label="' + T.msg[l] + '"></textarea>' +
+      '<input name="name" type="text" autocomplete="name" placeholder="' + T.name[l] + '" aria-label="' + T.name[l] + '">' +
+      '<input name="reach" type="text" autocomplete="email" placeholder="' + T.reach[l] + '" aria-label="' + T.reach[l] + '">' +
+      '<button type="submit" class="gf-send">' + T.send[l] + '</button><p class="gf-msg" role="status"></p></form></div>';
+  }
+  function bind(root, lang, objekt) {
+    var l = Math.max(0, LG.indexOf(lang));
+    Array.prototype.forEach.call(root.querySelectorAll("form.gf"), function (f) {
+      var msg = f.querySelector(".gf-msg"), btn = f.querySelector(".gf-send");
+      var stars = f.querySelectorAll(".gf-star");
+      Array.prototype.forEach.call(stars, function (b) {
+        b.addEventListener("click", function () {
+          var n = +b.getAttribute("data-s"); f.sterne.value = n;
+          Array.prototype.forEach.call(stars, function (x) { var on = +x.getAttribute("data-s") <= n; x.textContent = on ? "★" : "☆"; x.classList.toggle("on", on); });
+        });
+      });
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (f.botcheck.checked) return;
+        var fb = f.getAttribute("data-kind") === "feedback", text = f.text.value.trim(), name = f.name.value.trim();
+        var subject, body, mail = "";
+        if (fb) {
+          if (!f.sterne.value) { msg.textContent = T.stars[l]; msg.className = "gf-msg err"; return; }
+          var n = +f.sterne.value;
+          subject = "Feedback " + objekt + ": " + new Array(n + 1).join("★") + new Array(6 - n).join("☆");
+          body = "Feedback über die Gästeseite\n\nObjekt: " + objekt + "\nSterne: " + n + " von 5\nSprache des Gastes: " + lang.toUpperCase() + "\nName: " + (name || "–") + "\n\nKommentar:\n" + (text || "–");
+        } else {
+          var reach = f.reach.value.trim();
+          if (!text || !reach) { msg.textContent = T.need[l]; msg.className = "gf-msg err"; return; }
+          if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(reach)) mail = reach;
+          var topic = T.topics[0][+f.topic.value];
+          subject = "Gast " + objekt + ": " + topic + (lang !== "de" ? " [" + lang.toUpperCase() + "]" : "");
+          body = "Nachricht über die Gästeseite\n\nObjekt: " + objekt + "\nAnliegen: " + topic + "\nSprache des Gastes: " + lang.toUpperCase() + "\nName: " + (name || "–") + "\nKontakt: " + reach + "\n\nNachricht:\n" + text;
+        }
+        btn.disabled = true; msg.textContent = T.sending[l]; msg.className = "gf-msg";
+        var data = { access_key: KEY, subject: subject, from_name: "Gästeseite " + objekt, name: name || "Gast", message: body };
+        if (mail) data.email = mail;
+        fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (!j.success) throw new Error("nok"); f.parentNode.innerHTML = "<h3>" + (fb ? T.fT[l] : T.kT[l]) + '</h3><p class="gf-done">' + esc(fb ? T.fOk[l] : T.ok[l]) + "</p>"; })
+          .catch(function () { msg.textContent = T.fail[l]; msg.className = "gf-msg err"; btn.disabled = false; });
+      });
+    });
+  }
+  return { html: html, bind: bind };
+})();
 (function () {
 "use strict";
 var L = ["de","en","it","fr"];
 var UI = {
   title:["Willkommen im Gartenstudio","Welcome to the garden studio","Benvenuti nel monolocale con giardino","Bienvenue au studio jardin"],
-  intro:["Alles Wichtige für Ihren Aufenthalt in Männedorf – Geräte, Tipps und Kontakte.","Everything you need for your stay in Männedorf – appliances, tips and contacts.","Tutto il necessario per il soggiorno a Männedorf – apparecchi, consigli e contatti.","Tout l'essentiel pour votre séjour à Männedorf – appareils, conseils et contacts."],
+  intro:["Alles Wichtige für Ihren Aufenthalt in Männedorf – Geräte, Einkaufen, Restaurants, Ausflüge und Kontakt.","Everything you need for your stay in Männedorf – appliances, shopping, restaurants, outings and contact.","Tutto il necessario per il soggiorno a Männedorf – apparecchi, spesa, ristoranti, gite e contatti.","Tout l'essentiel pour votre séjour à Männedorf – appareils, courses, restaurants, excursions et contact."],
   foot:["Wir wünschen einen schönen Aufenthalt. · Gartenstudio Männedorf","We wish you a lovely stay. · Garden studio Männedorf","Vi auguriamo un buon soggiorno. · Monolocale con giardino Männedorf","Nous vous souhaitons un excellent séjour. · Studio jardin Männedorf"],
   lockT:["Kontakte","Contacts","Contatti","Contacts"],
   lockP:["Unsere Telefonnummern sehen Sie nach Eingabe des Gäste-Codes. Den Code erhalten Sie mit Ihren Anreise-Infos.","Enter the guest code to see our phone numbers. You receive the code with your arrival information.","Inserite il codice ospiti per vedere i nostri numeri. Il codice vi arriva con le informazioni per l'arrivo.","Saisissez le code invité pour voir nos numéros. Vous recevez le code avec les informations d'arrivée."],
@@ -67,10 +171,14 @@ var UI = {
   net:["Netz","Network","Rete","Réseau"], pw:["Passwort","Password","Password","Mot de passe"],
   copy:["Passwort kopieren","Copy password","Copia password","Copier le mot de passe"], copied:["Kopiert ✓","Copied ✓","Copiato ✓","Copié ✓"],
   lockB:["Anzeigen","Show","Mostra","Afficher"], lockE:["Der Code stimmt nicht.","Wrong code.","Codice errato.","Code incorrect."],
-  lockC:["Gäste-Code","Guest code","Codice ospiti","Code invité"], call:["Anrufen","Call","Chiama","Appeler"], web:["Webseite","Website","Sito web","Site web"], map:["Karte","Map","Mappa","Carte"]
+  lockC:["Gäste-Code","Guest code","Codice ospiti","Code invité"], call:["Anrufen","Call","Chiama","Appeler"], web:["Webseite","Website","Sito web","Site web"], map:["Karte","Map","Mappa","Carte"],
+  all:["Alle","All","Tutti","Tous"], summer:["Sommer","Summer","Estate","Été"], winter:["Winter","Winter","Inverno","Hiver"], rain:["Schlechtwetter","Rainy day","Maltempo","Mauvais temps"],
+  favs:["♥ Meine Favoriten","♥ My favourites","♥ I miei preferiti","♥ Mes favoris"],
+  nofav:["Noch keine Favoriten – tippen Sie auf ♡, um etwas zu merken.","No favourites yet – tap ♡ to save something.","Nessun preferito – toccate ♡ per salvare.","Pas encore de favoris – touchez ♡ pour enregistrer."],
+  clear:["Liste leeren","Clear list","Svuota lista","Vider la liste"]
 };
 var Q = function (s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s); };
-/* Abschnitte: id, Titel[4], Karten: [Titel[4], Text[4], Link?, LinkArt] */
+/* Infokarten: [Titel[4], Text[4], Link?, LinkArt] */
 var SEC = [
  ["wlan",["WLAN","Wi-Fi","Wi-Fi","Wi-Fi"],[]],
  ["aufenthalt",["Aufenthalt","Your stay","Soggiorno","Séjour"],[
@@ -84,31 +192,87 @@ var SEC = [
   [["Geschirr","Dishes","Stoviglie","Vaisselle"],["Wenn ihr Geschirr benutzt, hinterlasst es bitte so, wie ihr es vorgefunden habt. Geschirrspülmittel und ein Geschirrtuch findet ihr im Bad.","If you use the dishes, please leave them as you found them. Washing-up liquid and a tea towel are in the bathroom.","Se usate le stoviglie, lasciatele come le avete trovate. Detersivo per i piatti e un canovaccio sono in bagno.","Si vous utilisez la vaisselle, laissez-la comme vous l'avez trouvée. Liquide vaisselle et torchon sont dans la salle de bain."]],
   [["Fernsehen","Watching TV","Televisione","Télévision"],["<img src=\"fernbedienungen.jpg\" alt=\"\" style=\"width:100%;max-width:340px;display:block;margin:6px 0 10px\">1. Fernseher mit dem roten Knopf der grossen Samsung-Fernbedienung (rechts) einschalten.<br>2. Ab jetzt die kleine Fernbedienung (Google TV, links) verwenden. Falls kein Bild erscheint: an der Samsung-Fernbedienung «SOURCE» drücken und den Eingang der TV-Box wählen.<br>3. Mit der kleinen Fernbedienung die App «yallo TV» wählen und mit dem runden Knopf in der Mitte bestätigen.<br>4. «TV» wählen und Sender aussuchen.<br>Ausschalten: roter Knopf der Samsung-Fernbedienung.","<img src=\"fernbedienungen.jpg\" alt=\"\" style=\"width:100%;max-width:340px;display:block;margin:6px 0 10px\">1. Switch on the TV with the red button on the large Samsung remote (right).<br>2. From now on use the small remote (Google TV, left). If there is no picture: press «SOURCE» on the Samsung remote and select the TV box input.<br>3. With the small remote, select the «yallo TV» app and confirm with the round button in the middle.<br>4. Select «TV» and choose a channel.<br>Switch off: red button on the Samsung remote.","<img src=\"fernbedienungen.jpg\" alt=\"\" style=\"width:100%;max-width:340px;display:block;margin:6px 0 10px\">1. Accendere il televisore con il tasto rosso del telecomando grande Samsung (a destra).<br>2. Da qui usare il telecomando piccolo (Google TV, a sinistra). Se non appare l'immagine: premere «SOURCE» sul telecomando Samsung e scegliere l'ingresso del box.<br>3. Con il telecomando piccolo scegliere l'app «yallo TV» e confermare con il tasto rotondo al centro.<br>4. Scegliere «TV» e il canale.<br>Spegnere: tasto rosso del telecomando Samsung.","<img src=\"fernbedienungen.jpg\" alt=\"\" style=\"width:100%;max-width:340px;display:block;margin:6px 0 10px\">1. Allumer le téléviseur avec le bouton rouge de la grande télécommande Samsung (à droite).<br>2. Ensuite, utiliser la petite télécommande (Google TV, à gauche). S'il n'y a pas d'image : appuyer sur «SOURCE» sur la télécommande Samsung et choisir l'entrée du boîtier.<br>3. Avec la petite télécommande, choisir l'app «yallo TV» et valider avec le bouton rond au centre.<br>4. Choisir «TV» et la chaîne.<br>Éteindre : bouton rouge de la télécommande Samsung."]],
   [["Netflix, Prime Video, Disney+, YouTube","Netflix, Prime Video, Disney+, YouTube","Netflix, Prime Video, Disney+, YouTube","Netflix, Prime Video, Disney+, YouTube"],["Direkt mit den Tasten unten auf der kleinen Fernbedienung starten. Unser Konto ist angemeldet – bitte nicht abmelden und keine Filme kaufen oder mieten.","Start them directly with the buttons at the bottom of the small remote. Our account is signed in – please do not sign out and do not buy or rent films.","Avviarli direttamente con i tasti in basso sul telecomando piccolo. Il nostro account è collegato – per favore non disconnettersi e non acquistare o noleggiare film.","Les lancer directement avec les touches en bas de la petite télécommande. Notre compte est connecté – merci de ne pas vous déconnecter ni acheter ou louer de films."]],
+  [["Radio","Radio","Radio","Radio"],["SRF 1, SRF 3, Musikwelle und mehr – direkt im Browser oder über YouTube auf dem Fernseher.","SRF 1, SRF 3, Musikwelle and more – in your browser or via YouTube on the TV.","SRF 1, SRF 3, Musikwelle e altro – nel browser o con YouTube sul televisore.","SRF 1, SRF 3, Musikwelle et plus – dans le navigateur ou via YouTube sur le téléviseur."],"https://www.srf.ch/audio","web"],
   [["Rollläden","Shutters","Tapparelle","Volets roulants"],["Die Fernbedienung liegt auf dem Nachttisch. Knopf oben: öffnen · Knopf unten: schliessen · Knopf in der Mitte: anhalten.","The remote is on the bedside table. Top button: open · bottom button: close · middle button: stop.","Il telecomando è sul comodino. Tasto in alto: apri · tasto in basso: chiudi · tasto centrale: ferma.","La télécommande est sur la table de nuit. Bouton du haut : ouvrir · bouton du bas : fermer · bouton du milieu : arrêter."]]
  ]],
- ["umgebung",["Umgebung","Around","Dintorni","Alentours"],[
-  [["Café für das Frühstück","Café for breakfast","Caffè per la colazione","Café pour le petit-déjeuner"],["Steiner-Beck, Dammstrasse 22 · Tel. 043 844 32 46 · Mo–Fr 06.30–18.30, Sa 07.00–16.30, So 07.30–17.00 Uhr","Steiner-Beck, Dammstrasse 22 · Tel. +41 43 844 32 46 · Mon–Fri 6:30–18:30, Sat 7:00–16:30, Sun 7:30–17:00","Steiner-Beck, Dammstrasse 22 · Tel. +41 43 844 32 46 · lun–ven 6.30–18.30, sab 7.00–16.30, dom 7.30–17.00","Steiner-Beck, Dammstrasse 22 · Tél. +41 43 844 32 46 · lun–ven 6 h 30–18 h 30, sam 7 h–16 h 30, dim 7 h 30–17 h"],Q("Steiner-Beck Dammstrasse 22 Männedorf"),"map"],
-  [["Bus, S-Bahn, Schiff","Bus, train, boat","Bus, treno, battello","Bus, train, bateau"],["Zu Fuss 2 Min. zum Bus, 10 Min. zur S-Bahn, 8 Min. zum See. Mit der S-Bahn in 17 Min. in Zürich. Fahrplan: sbb.ch","2 min walk to the bus, 10 min to the train, 8 min to the lake. Zurich in 17 min by train. Timetable: sbb.ch","A piedi 2 min al bus, 10 min al treno, 8 min al lago. Zurigo in 17 min di treno. Orario: sbb.ch","2 min à pied jusqu'au bus, 10 min jusqu'au train, 8 min jusqu'au lac. Zurich en 17 min en train. Horaire : sbb.ch"],"https://www.sbb.ch","web"],
-  [["Kino","Cinema","Cinema","Cinéma"],["Kino Wildenmann, Dorfgasse 42 · Tel. 044 920 50 55","Kino Wildenmann, Dorfgasse 42 · Tel. +41 44 920 50 55","Kino Wildenmann, Dorfgasse 42 · Tel. +41 44 920 50 55","Kino Wildenmann, Dorfgasse 42 · Tél. +41 44 920 50 55"],Q("Kino Wildenmann Dorfgasse 42 Männedorf"),"map"],
-  [["Hallenbad","Indoor pool","Piscina coperta","Piscine couverte"],["Haldenstrasse 55 · Tel. 044 922 14 84","Haldenstrasse 55 · Tel. +41 44 922 14 84","Haldenstrasse 55 · Tel. +41 44 922 14 84","Haldenstrasse 55 · Tél. +41 44 922 14 84"],Q("Hallenbad Haldenstrasse 55 Männedorf"),"map"],
-  [["Ausflüge","Outings","Gite","Excursions"],["Zürichsee · Wander- und Velogebiet Pfannenstiel · Panoramaweg · Boldern (20 Min. zu Fuss)","Lake Zurich · Pfannenstiel hiking and cycling area · Panorama trail · Boldern (20 min walk)","Lago di Zurigo · Pfannenstiel per escursioni e bici · Sentiero panoramico · Boldern (20 min a piedi)","Lac de Zurich · Pfannenstiel pour randonnée et vélo · Sentier panoramique · Boldern (20 min à pied)"]],
-  [["Stand-up-Paddel & Velo","Stand-up paddle & bike","SUP & bici","Stand-up paddle & vélo"],["Auf Anfrage bei uns.","Ask us.","Chiedeteci.","Demandez-nous."]]
+ ["einkauf",["Einkaufen","Shopping","Acquisti","Courses"],"shop"],
+ ["essen",["Restaurants","Restaurants","Ristoranti","Restaurants"],"food"],
+ ["ausfluege",["Ausflüge","Outings","Gite","Excursions"],"trips"],
+ ["wetter",["Wetter & Fahrplan","Weather & timetable","Meteo & orari","Météo & horaires"],[
+  [["Bus, S-Bahn, Schiff","Bus, train, boat","Bus, treno, battello","Bus, train, bateau"],["Zu Fuss 2 Min. zum Bus, 10 Min. zur S-Bahn, 8 Min. zum See. Mit der S-Bahn in 17 Min. in Zürich.","2 min walk to the bus, 10 min to the train, 8 min to the lake. Zurich in 17 min by train.","A piedi 2 min al bus, 10 min al treno, 8 min al lago. Zurigo in 17 min di treno.","2 min à pied jusqu'au bus, 10 min jusqu'au train, 8 min jusqu'au lac. Zurich en 17 min en train."],"https://www.sbb.ch","web"],
+  [["Schiff auf dem Zürichsee","Boats on Lake Zurich","Battelli sul lago di Zurigo","Bateaux sur le lac de Zurich"],["Kursschiffe ab der Schiffstation Männedorf – Fahrplan der Zürichsee-Schifffahrt.","Scheduled boats from Männedorf pier – Lake Zurich boat timetable.","Battelli di linea dall'imbarcadero di Männedorf – orario della navigazione.","Bateaux de ligne depuis le débarcadère de Männedorf – horaire de la navigation."],"https://www.zsg.ch","web"],
+  [["Wetter","Weather","Meteo","Météo"],["Lokale Prognose für Männedorf.","Local forecast for Männedorf.","Previsioni locali per Männedorf.","Prévisions locales pour Männedorf."],"https://www.meteoschweiz.admin.ch","web"]
  ]],
  ["notfall",["Notfall & Kontakt","Emergency & contact","Emergenza & contatti","Urgence & contact"],[
-  [["Apotheke","Pharmacy","Farmacia","Pharmacie"],["TopPharm Seeapotheke, Seestrasse 206 · Tel. 044 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tel. +41 44 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tel. +41 44 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tél. +41 44 444 22 22"],Q("TopPharm Seeapotheke Seestrasse 206 Männedorf"),"map"],
-  [["Weitere Notrufe","More emergency numbers","Altri numeri d'emergenza","Autres numéros d'urgence"],["Pannenhilfe 140 · Vergiftung (Tox Info Suisse) 145","Breakdown service 140 · Poisoning (Tox Info Suisse) 145","Soccorso stradale 140 · Avvelenamento (Tox Info Suisse) 145","Dépannage 140 · Intoxication (Tox Info Suisse) 145"]]
+  [["Spital Männedorf","Männedorf hospital","Ospedale di Männedorf","Hôpital de Männedorf"],["Notfallstation, Asylstrasse 10 – wenige Minuten vom Studio.","Emergency department, Asylstrasse 10 – a few minutes from the studio.","Pronto soccorso, Asylstrasse 10 – a pochi minuti dallo studio.","Urgences, Asylstrasse 10 – à quelques minutes du studio."],Q("Spital Männedorf Asylstrasse 10"),"map"],
+  [["Apotheke","Pharmacy","Farmacia","Pharmacie"],["TopPharm Seeapotheke, Seestrasse 206 · Tel. 044 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tel. +41 44 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tel. +41 44 444 22 22","TopPharm Seeapotheke, Seestrasse 206 · Tél. +41 44 444 22 22"],Q("TopPharm Seeapotheke Seestrasse 206 Männedorf"),"map"]
+ ]],
+ ["abreise",["Abreise & Feedback","Departure & feedback","Partenza & feedback","Départ & avis"],[
+  [["Check-out bis 11.00 Uhr","Check-out by 11 am","Check-out entro le 11.00","Départ avant 11 h"],["Geschirr sauber wie vorgefunden · Kühlschrank leeren, keine Esswaren zurücklassen · Abfall entsorgen · Fenster schliessen · Licht und TV aus · Schlüssel zurücklegen wie in Ihren Anreise-Infos beschrieben","Dishes clean as you found them · Empty the fridge, leave no food behind · Take out the rubbish · Close the windows · Lights and TV off · Return the key as described in your arrival information","Stoviglie pulite come trovate · Svuotare il frigorifero, non lasciare cibo · Smaltire i rifiuti · Chiudere le finestre · Luci e TV spente · Riporre la chiave come indicato nelle informazioni per l'arrivo","Vaisselle propre comme à l'arrivée · Vider le frigo, ne pas laisser de nourriture · Sortir les déchets · Fermer les fenêtres · Lumière et TV éteintes · Remettre la clé comme indiqué dans vos informations d'arrivée"]],
+  [["Später abreisen?","Later departure?","Partenza più tardi?","Départ plus tard ?"],["Späterer Check-out oder früherer Check-in auf Anfrage – je nach Belegung. Einfach unten eine Nachricht schicken.","Late check-out or early check-in on request – subject to availability. Just send us a message below.","Check-out posticipato o check-in anticipato su richiesta – secondo disponibilità. Mandateci un messaggio qui sotto.","Départ tardif ou arrivée anticipée sur demande – selon disponibilité. Envoyez-nous simplement un message ci-dessous."]],
+  [["Hat es Ihnen gefallen?","Did you enjoy your stay?","Vi è piaciuto il soggiorno?","Votre séjour vous a plu ?"],["Eine Bewertung auf Ihrer Buchungsplattform hilft uns sehr. Vielen Dank!","A review on your booking platform helps us a lot. Thank you!","Una recensione sulla vostra piattaforma di prenotazione ci aiuta molto. Grazie!","Un avis sur votre plateforme de réservation nous aide beaucoup. Merci !"]]
  ]]
+];
+/* Orte: id, Kategorie[4], Name, Adresse, Text[4], Webseite?, Saison (s=Sommer, w=Winter, r=Schlechtwetter) */
+var SHOP = [
+ ["m_s1",["Supermarkt","Supermarket","Supermercato","Supermarché"],"Migros Männedorf","Alte Landstrasse 262",["Grösster Supermarkt im Dorf. Mo–Fr 07.30–20.00, Sa 07.30–18.00 Uhr.","Largest supermarket in the village. Mon–Fri 7:30–20:00, Sat 7:30–18:00.","Il supermercato più grande del paese. Lun–ven 7.30–20.00, sab 7.30–18.00.","Le plus grand supermarché du village. Lun–ven 7 h 30–20 h, sam 7 h 30–18 h."]],
+ ["m_s2",["Supermarkt","Supermarket","Supermercato","Supermarché"],"Coop Männedorf","Bahnhofstrasse 24",["Beim Bahnhof, im selben Haus wie die Post.","By the station, in the same building as the post office.","Vicino alla stazione, nello stesso edificio della posta.","Près de la gare, dans le même bâtiment que la poste."]],
+ ["m_s3",["Dorfladen","Village shop","Negozio","Épicerie"],"Volg Männedorf","Allenbergstrasse 2",["Auch am Sonntag offen: Mo–Do 07.00–19.30, Fr–So 07.30–18.00 Uhr.","Open on Sundays too: Mon–Thu 7:00–19:30, Fri–Sun 7:30–18:00.","Aperto anche la domenica: lun–gio 7.00–19.30, ven–dom 7.30–18.00.","Ouvert aussi le dimanche : lun–jeu 7 h–19 h 30, ven–dim 7 h 30–18 h."]],
+ ["m_s4",["Bäckerei","Bakery","Panetteria","Boulangerie"],"Steiner-Beck","Dammstrasse 22",["Brot, Gipfeli und Frühstück. Mo–Fr 06.30–18.30, Sa 07.00–16.30, So 07.30–17.00 Uhr.","Bread, croissants and breakfast. Mon–Fri 6:30–18:30, Sat 7:00–16:30, Sun 7:30–17:00.","Pane, cornetti e colazione. Lun–ven 6.30–18.30, sab 7.00–16.30, dom 7.30–17.00.","Pain, croissants et petit-déjeuner. Lun–ven 6 h 30–18 h 30, sam 7 h–16 h 30, dim 7 h 30–17 h."]],
+ ["m_s5",["Wein","Wine","Vino","Vin"],"Weinbau Wetli","Allenbergstrasse 70",["Wein aus Männedorfer Reben, direkt vom Winzer. Verkauf Sa 10.00–14.00 Uhr.","Wine from Männedorf vineyards, straight from the winemaker. Sales Sat 10:00–14:00.","Vino dei vigneti di Männedorf, direttamente dal produttore. Vendita sab 10.00–14.00.","Vin des vignes de Männedorf, directement chez le vigneron. Vente sam 10 h–14 h."]]
+];
+var FOOD = [
+ ["m_r1",["Café","Café","Caffè","Café"],"Steiner-Beck","Dammstrasse 22",["Café für das Frühstück, auch am Sonntag offen. Tel. 043 844 32 46","Café for breakfast, open on Sundays too. Tel. +41 43 844 32 46","Caffè per la colazione, aperto anche la domenica. Tel. +41 43 844 32 46","Café pour le petit-déjeuner, ouvert aussi le dimanche. Tél. +41 43 844 32 46"]],
+ ["m_r2",["Am See","By the lake","Sul lago","Au bord du lac"],"Schiffstation","Seestrasse 206",["Gartenbeiz direkt am See unter alten Bäumen, neben dem Schiffsteg. März bis Oktober bei schönem Wetter.","Garden restaurant right on the lake under old trees, next to the pier. March to October in good weather.","Ristorante all'aperto sul lago, sotto alberi secolari, accanto all'imbarcadero. Da marzo a ottobre col bel tempo.","Guinguette au bord du lac sous de vieux arbres, à côté du débarcadère. De mars à octobre par beau temps."],"https://www.schiffstation.ch"],
+ ["m_r3",["Burger","Burgers","Burger","Burgers"],"Big Burger Diner & Lounge","Seestrasse 197",["Burger-Diner am See, beliebt und unkompliziert.","Burger diner by the lake, popular and easy-going.","Burger diner sul lago, molto amato e informale.","Diner à burgers au bord du lac, apprécié et décontracté."]],
+ ["m_r4",["Schweizer Küche","Swiss cuisine","Cucina svizzera","Cuisine suisse"],"Restaurant Widenbad","Seidenhausweg 2",["Schweizer Küche mit Terrasse.","Swiss cuisine with terrace.","Cucina svizzera con terrazza.","Cuisine suisse avec terrasse."]],
+ ["m_r5",["Mit Aussicht","With a view","Con vista","Avec vue"],"Hotel-Restaurant Boldern","Boldernstrasse 83",["Saisonale Küche oberhalb des Dorfes, Blick über den Zürichsee – ca. 20 Min. zu Fuss.","Seasonal cuisine above the village, view over Lake Zurich – about 20 min on foot.","Cucina di stagione sopra il paese, vista sul lago di Zurigo – circa 20 min a piedi.","Cuisine de saison au-dessus du village, vue sur le lac de Zurich – env. 20 min à pied."]]
+];
+var TRIPS = [
+ ["m_t1","s",["Schifffahrt Zürichsee","Lake Zurich boat trip","Giro in battello","Croisière sur le lac"],"Schiffstation Männedorf",["Mit dem Kursschiff nach Zürich oder Rapperswil – Fahrplan auf zsg.ch.","Scheduled boat to Zurich or Rapperswil – timetable at zsg.ch.","In battello di linea fino a Zurigo o Rapperswil – orario su zsg.ch.","En bateau de ligne jusqu'à Zurich ou Rapperswil – horaire sur zsg.ch."],"https://www.zsg.ch"],
+ ["m_t2","s",["Strandbad Sonnenfeld","Sonnenfeld lido","Lido Sonnenfeld","Plage Sonnenfeld"],"Ziegelhüttenweg 1",["Seebad mit Sprungbrett, Floss, Spielplatz und Restaurant.","Lake lido with diving board, raft, playground and restaurant.","Lido sul lago con trampolino, zattera, parco giochi e ristorante.","Plage avec plongeoir, radeau, place de jeux et restaurant."]],
+ ["m_t3","w",["Sauna am See","Lakeside sauna","Sauna sul lago","Sauna au bord du lac"],"Strandbad Sonnenfeld Ziegelhüttenweg 1",["Ganzjährig offene Sauna im Strandbad, täglich 7–22 Uhr – danach ab in den See.","Sauna at the lido, open all year, daily 7 am–10 pm – then jump in the lake.","Sauna al lido aperta tutto l'anno, ogni giorno 7–22 – poi un tuffo nel lago.","Sauna à la plage, ouverte toute l'année, tous les jours 7 h–22 h – puis plongeon dans le lac."]],
+ ["m_t4","sw",["Pfannenstiel","Pfannenstiel","Pfannenstiel","Pfannenstiel"],"Pfannenstiel",["Wander- und Velogebiet oberhalb des Dorfes, Aussichtsturm Hochwacht.","Hiking and cycling area above the village, Hochwacht lookout tower.","Zona per escursioni e bici sopra il paese, torre panoramica Hochwacht.","Zone de randonnée et de vélo au-dessus du village, tour Hochwacht."]],
+ ["m_t5","sw",["Panoramaweg & Boldern","Panorama trail & Boldern","Sentiero panoramico & Boldern","Sentier panoramique & Boldern"],"Boldern Männedorf",["Spaziergang mit Seesicht, ca. 20 Min. bis Boldern.","Walk with lake views, about 20 min to Boldern.","Passeggiata con vista lago, circa 20 min fino a Boldern.","Promenade avec vue sur le lac, env. 20 min jusqu'à Boldern."]],
+ ["m_t6","r",["Zürich","Zurich","Zurigo","Zurich"],"Zürich HB",["In 17 Min. mit der S-Bahn: Altstadt, Landesmuseum, Kunsthaus, Shopping.","17 min by train: old town, National Museum, Kunsthaus, shopping.","In 17 min di treno: centro storico, Museo nazionale, Kunsthaus, negozi.","En 17 min de train : vieille ville, Musée national, Kunsthaus, shopping."]],
+ ["m_t7","s",["Rapperswil","Rapperswil","Rapperswil","Rapperswil"],"Rapperswil",["Rosenstadt mit Schloss und Holzsteg über den See – mit Zug oder Schiff.","Town of roses with a castle and wooden footbridge across the lake – by train or boat.","Città delle rose con castello e passerella in legno sul lago – in treno o battello.","Ville des roses avec château et passerelle en bois sur le lac – en train ou bateau."]],
+ ["m_t8","rw",["Hallenbad","Indoor pool","Piscina coperta","Piscine couverte"],"Hallenbad Haldenstrasse 55 Männedorf",["Haldenstrasse 55 · Tel. 044 922 14 84","Haldenstrasse 55 · Tel. +41 44 922 14 84","Haldenstrasse 55 · Tel. +41 44 922 14 84","Haldenstrasse 55 · Tél. +41 44 922 14 84"]],
+ ["m_t9","rw",["Kino Wildenmann","Kino Wildenmann","Cinema Wildenmann","Cinéma Wildenmann"],"Kino Wildenmann Dorfgasse 42",["Dorfkino, Dorfgasse 42 · Tel. 044 920 50 55","Village cinema, Dorfgasse 42 · Tel. +41 44 920 50 55","Cinema del paese, Dorfgasse 42 · Tel. +41 44 920 50 55","Cinéma du village, Dorfgasse 42 · Tél. +41 44 920 50 55"]],
+ ["m_t10","s",["Stand-up-Paddel & Velo","Stand-up paddle & bike","SUP & bici","Stand-up paddle & vélo"],"",["Auf Anfrage bei uns – einfach eine Nachricht schicken.","Ask us – just send a message.","Chiedeteci – basta un messaggio.","Demandez-nous – un message suffit."]]
 ];
 var SOS = [["144",["Sanität","Ambulance","Ambulanza","Ambulance"]],["117",["Polizei","Police","Polizia","Police"]],["118",["Feuerwehr","Fire","Pompieri","Pompiers"]],["1414",["Rega","Air rescue","Rega","Rega"]],["140",["Pannenhilfe","Breakdown","Soccorso stradale","Dépannage"]],["145",["Vergiftung","Poisoning","Avvelenamento","Intoxication"]]];
 /* Geschützt: Kontakte & WLAN (AES-GCM, Schlüssel aus Gäste-Code). Klartext nicht im Repo. */
 var LOCKED = "KMdZQKPMPWi4EyW2+YTIX6c8tzU/0oqCak2v1s/5RRy/GvWRHY0HEgjCSxScDhiEz0PvB5E39xRc02aZGB04NMXC5uhv5DcVPL8HZPzv5Qi9N5BtmMh8kY3oGZ31m1IW65Zk/M9LZ4ESBOBkO7VB+DAo/UpOsA5UORAonAY6kLDDADuSqrcXdwzGXleqtcj5AtvUXnB8yc5TwB384UKBnxug55UKBpDMz09+9P3EfJ/UXBjZvx6sy/K5n+Fs2NIcxkFi3cZWRDpdLCjyraT9fWEhzSBwFP93KmBfR+jSAf5MxbY3RZanxvjhu2aWGqOgUw1BRwhfCq3U7fmhWQyoCk3GeOgha0lfKk0lmWApKmyR5uUw5DAhlbm7COIF1AQ2rtUb6OmKYzXev9dZjiJZQd0xES6v/U/nCoHfdWxv5xCLHZ4POLzE1Z2cvk1nivtIf0cclVPWzpnEFcGgSoDAl8BvSFoQ2wOUq7td225AdPUSMlQWfK1MoHfPuoVqXbuSQCIXj4me4L/y5ChiBJDIM/vhJlmuxztQ5NqaAJE+zJQ+WX+ronmuLV/R5laobphOjKpq616K6GLjq87q94puMpgxHoqxrOhVY/yaGE9AsRGAZuFZB/G/ueJfwienqPMUo8ufW4v6LXXQnu4n5bXAYmOyqFOZIECK/F4SlJ5zHuowbnINl73hEBRJQKvtDk1OHASb4a7o6LPxHpJYn24lvpcj51LYG0vvRQmbvM55DDeRoICeoAvIDG80zHc0R78wN5D0N2qT/9SY+6g7YN6Ox/RvlKYgdDnWoTaOCX/fKbi3MjWKrbcEfK86cxYujI7L1puVEUpNEcxcbANPnKIwn7ScORZSVlyKokeJgb2cUu+zn5/UrpxKGODBIbtaTb2FB4mx2hHYqfUFLgO5XoEIdGaKszXzJOlCN85mxRi9LZCwoaciXwE3LchBjV5cH6LdhA/1OATeGMUFD4iUL9mG15gJo7W+ZEALN3kjpOxNA4aLGQSWCVUv9TkvMPH8mGh97K13YASAAecMMJsYp74eBmxVy51GKCcbe5lpelWORIpu0szryRqiwrUTQC83HBrewXXT7+SGQTPEUqg4YR2lhVH7iMZB9paQAMuQ53iPvkD/dcZlBYMPLf0W50xXBI4NchnnOIxhlUythuiQCI8aOTpNvRW1dNk68ujxqV3D9e3C0zwSf3pfvmzG6iv/fojgF4YSe7zNFI48j5cyYSSwb0jK4DSBGF1iPD/69R+JuYeIYr+Pq32swbPY4e4HGdoaWbdor6M3QR/BhXT9yFQ/wO4MmHs5UPb7Adq5gki9sZW2y4JcYMQCqFnrzjV77qYb4Sd+0gzC8Co/YeVoCW6TnIKBD121QGY56VlsTQ/Sz/m6YRMjJK/ym71bXQYBaLJgzwtNiYHeHmhdQA6i5Nm90cfwFzQvINSROoYXdcvgFwCsvSbEqMli36xW7JNCSKyZSPgbspOi4nzNpVtl";
-var lang = "de", unlocked = null;
-try { lang = localStorage.getItem("gm_lang") || ""; } catch (e) {}
+var lang = "de", unlocked = null, favs = [], filt = { shop: "all", food: "all", trips: null };
+try { lang = localStorage.getItem("gm_lang") || ""; favs = JSON.parse(localStorage.getItem("gm_favs") || "[]"); } catch (e) {}
 if (L.indexOf(lang) < 0) { var n = (navigator.language || "de").slice(0, 2); lang = L.indexOf(n) >= 0 ? n : "en"; }
 function $(id) { return document.getElementById(id); }
 function card(c, l) {
   var link = c[2] ? '<div class="links"><a href="' + c[2] + '" target="_blank" rel="noopener">' + UI[c[3]][l] + "</a></div>" : "";
   return '<div class="c"><h3>' + c[0][l] + "</h3><p>" + c[1][l] + "</p>" + link + "</div>";
+}
+function place(p, kind, l) {
+  var isT = kind === "trips", name = isT ? p[2][l] : p[2], q = isT ? p[3] : p[2] + " " + p[3] + " Männedorf";
+  var txt = p[4][l], url = p[5], on = favs.indexOf(p[0]) >= 0;
+  var tag = isT ? "" : '<span class="tag">' + p[1][l] + "</span>";
+  var addr = isT ? "" : '<div class="addr">' + p[3] + "</div>";
+  return '<div class="c"><button class="fav" data-f="' + p[0] + '" aria-label="' + UI.favs[l] + '">' + (on ? "♥" : "♡") + "</button>" + tag + "<h3>" + name + "</h3><p>" + txt + "</p>" + addr +
+    '<div class="links">' + (q ? '<a href="' + Q(q) + '" target="_blank" rel="noopener">' + UI.map[l] + "</a>" : "") + (url ? '<a href="' + url + '" target="_blank" rel="noopener">' + UI.web[l] + "</a>" : "") + "</div></div>";
+}
+function list(kind, l) {
+  var data = kind === "trips" ? TRIPS : kind === "food" ? FOOD : SHOP, chips, items;
+  if (kind === "trips") {
+    if (!filt.trips) { var m = new Date().getMonth(); filt.trips = (m >= 4 && m <= 9) ? "s" : "w"; }
+    chips = [["s", UI.summer[l]], ["w", UI.winter[l]], ["r", UI.rain[l]], ["fav", UI.favs[l]]];
+    items = data.filter(function (p) { return filt.trips === "fav" ? favs.indexOf(p[0]) >= 0 : p[1].indexOf(filt.trips) >= 0; });
+  } else {
+    chips = [["all", UI.all[l]], ["fav", UI.favs[l]]];
+    items = data.filter(function (p) { return filt[kind] !== "fav" || favs.indexOf(p[0]) >= 0; });
+  }
+  var cur = filt[kind];
+  var ch = '<div class="chips">' + chips.map(function (c) { return '<button data-k="' + kind + '" data-v="' + c[0] + '" class="' + (cur === c[0] ? "on" : "") + '">' + c[1] + "</button>"; }).join("") +
+    (cur === "fav" && items.length ? '<button data-clear="1">' + UI.clear[l] + "</button>" : "") + "</div>";
+  return ch + (items.length ? '<div class="cards">' + items.map(function (p) { return place(p, kind, l); }).join("") + "</div>" : '<p class="empty">' + UI.nofav[l] + "</p>");
 }
 function unlock(code) {
   var b = Uint8Array.from(atob(LOCKED), function (ch) { return ch.charCodeAt(0); }), enc = new TextEncoder();
@@ -140,23 +304,35 @@ function lockView() {
     });
   }
 }
+function section(s, l) {
+  if (s[0] === "wlan") return '<section id="wlan"><div id="lockw"></div></section>';
+  var body = typeof s[2] === "string" ? '<div id="list-' + s[2] + '">' + list(s[2], l) + "</div>" : '<div class="cards">' + s[2].map(function (c) { return card(c, l); }).join("") + "</div>";
+  var top = s[0] === "notfall" ? '<div class="sos">' + SOS.map(function (x) { return '<a href="tel:' + x[0] + '"><b>' + x[0] + "</b>" + x[1][l] + "</a>"; }).join("") + "</div>" : "";
+  var extra = s[0] === "notfall" ? '<div id="lock" style="margin-top:12px"></div><div class="gfw">' + GF.html("kontakt", l) + "</div>" :
+              s[0] === "abreise" ? '<div class="gfw">' + GF.html("feedback", l) + "</div>" : "";
+  return '<section id="' + s[0] + '"><h2>' + s[1][l] + "</h2>" + top + body + extra + "</section>";
+}
 function render() {
   var l = L.indexOf(lang);
   document.documentElement.lang = lang;
   $("title").textContent = UI.title[l]; $("intro").textContent = UI.intro[l]; $("foot").textContent = UI.foot[l];
   $("langs").innerHTML = L.map(function (x) { return '<button data-lang="' + x + '" class="' + (x === lang ? "on" : "") + '">' + x.toUpperCase() + "</button>"; }).join("");
   $("nav").innerHTML = SEC.map(function (s) { return '<a href="#' + s[0] + '">' + s[1][l] + "</a>"; }).join("");
-  $("main").innerHTML = SEC.map(function (s) {
-    var top = s[0] === "notfall" ? '<div class="sos">' + SOS.map(function (x) { return '<a href="tel:' + x[0] + '"><b>' + x[0] + "</b>" + x[1][l] + "</a>"; }).join("") + "</div>" : "";
-    if (s[0] === "wlan") return '<section id="wlan"><div id="lockw"></div></section>';
-    var extra = s[0] === "notfall" ? '<div id="lock" style="margin-top:12px"></div>' : "";
-    return '<section id="' + s[0] + '"><h2>' + s[1][l] + "</h2>" + top + '<div class="cards">' + s[2].map(function (c) { return card(c, l); }).join("") + "</div>" + extra + "</section>";
-  }).join("");
+  $("main").innerHTML = SEC.map(function (s) { return section(s, l); }).join("");
   lockView();
+  GF.bind($("main"), lang, "Gartenstudio Männedorf");
 }
+function relist(kind) { var box = $("list-" + kind); if (box) box.innerHTML = list(kind, L.indexOf(lang)); }
+function save() { try { localStorage.setItem("gm_favs", JSON.stringify(favs)); } catch (x) {} }
 $("langs").addEventListener("click", function (e) {
   var b = e.target.closest("button"); if (!b) return;
   lang = b.getAttribute("data-lang"); try { localStorage.setItem("gm_lang", lang); } catch (x) {} render();
+});
+$("main").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.getAttribute("data-f")) { var f = b.getAttribute("data-f"), i = favs.indexOf(f); if (i >= 0) favs.splice(i, 1); else favs.push(f); save(); ["shop", "food", "trips"].forEach(relist); }
+  else if (b.getAttribute("data-k")) { filt[b.getAttribute("data-k")] = b.getAttribute("data-v"); relist(b.getAttribute("data-k")); }
+  else if (b.getAttribute("data-clear")) { favs = []; save(); ["shop", "food", "trips"].forEach(relist); }
 });
 render();
 try { var sc = localStorage.getItem("gm_code"); if (sc) unlock(sc).then(function (d) { unlocked = d; lockView(); }).catch(function () {}); } catch (x) {}
