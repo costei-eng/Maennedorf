@@ -14,7 +14,7 @@ Schlanke, statische Seite (HTML/CSS/JS, ohne Build), fürs Handy gestaltet.
 ## Online stellen (GitHub Pages, gratis)
 1. Pull Request mergen.
 2. Settings → Pages → «Deploy from a branch» → `main` / `/ (root)` → Save.
-3. Nach 1–2 Min.: `https://costei-eng.github.io/Maennedorf/`
+3. Nach 1–2 Min.: `https://maennedorf.aava.ch/`
    (Hinweis: GitHub Pages im Gratis-Konto braucht ein **öffentliches** Repo.)
 
 ## Belegungskalender verbinden
@@ -30,7 +30,7 @@ Gespeichert werden nur belegte Daten, keine Gastnamen. Die iCal-Links bleiben ge
 `python3 -m http.server` und http://localhost:8000 öffnen.
 
 ## Online-Gästebuch (für Gäste im Studio)
-`gaeste/index.html` → https://costei-eng.github.io/Maennedorf/gaeste/ (nicht verlinkt, `noindex`, 4 Sprachen).
+`gaeste/index.html` → https://maennedorf.aava.ch/gaeste/ (nicht verlinkt, `noindex`, 4 Sprachen).
 Kontakte und WLAN stehen nur verschlüsselt drin (JSON {"kontakte":[...],"wlan":[Netz,Passwort]}) (`LOCKED`, AES-GCM, Schlüssel aus dem Gäste-Code).
 Gäste erhalten den Code vor der Anreise. Ändern: `node tools/kontakte_entschluesseln.mjs gaeste/index.html <code>`,
 JSON anpassen, `node tools/kontakte_verschluesseln.mjs <datei.json> <code>` und `LOCKED` ersetzen.
@@ -45,4 +45,4 @@ Anfrage-Mails an Bertram kommen immer auf Deutsch, mit Sprache des Gastes im Bet
 
 ## Google
 Strukturdaten (schema.org VacationRental), Vorschaubild für WhatsApp/Social (og:), `sitemap.xml`.
-Nach Einrichten der Google Search Console dort die Sitemap `https://costei-eng.github.io/Maennedorf/sitemap.xml` einreichen.
+Nach Einrichten der Google Search Console dort die Sitemap `https://maennedorf.aava.ch/sitemap.xml` einreichen.

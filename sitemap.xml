@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://costei-eng.github.io/Maennedorf/</loc><lastmod>2026-12-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://costei-eng.github.io/Maennedorf/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://costei-eng.github.io/Maennedorf/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://costei-eng.github.io/Maennedorf/?lang=it"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://costei-eng.github.io/Maennedorf/?lang=fr"/>
+  <url><loc>https://maennedorf.aava.ch/</loc><lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maennedorf.aava.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maennedorf.aava.ch/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://maennedorf.aava.ch/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maennedorf.aava.ch/?lang=fr"/>
   </url>
-  <url><loc>https://costei-eng.github.io/Maennedorf/?lang=en</loc><lastmod>2026-12-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://costei-eng.github.io/Maennedorf/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://costei-eng.github.io/Maennedorf/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://costei-eng.github.io/Maennedorf/?lang=it"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://costei-eng.github.io/Maennedorf/?lang=fr"/>
+  <url><loc>https://maennedorf.aava.ch/?lang=en</loc><lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maennedorf.aava.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maennedorf.aava.ch/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://maennedorf.aava.ch/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maennedorf.aava.ch/?lang=fr"/>
   </url>
-  <url><loc>https://costei-eng.github.io/Maennedorf/?lang=it</loc><lastmod>2026-12-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://costei-eng.github.io/Maennedorf/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://costei-eng.github.io/Maennedorf/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://costei-eng.github.io/Maennedorf/?lang=it"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://costei-eng.github.io/Maennedorf/?lang=fr"/>
+  <url><loc>https://maennedorf.aava.ch/?lang=it</loc><lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maennedorf.aava.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maennedorf.aava.ch/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://maennedorf.aava.ch/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maennedorf.aava.ch/?lang=fr"/>
   </url>
-  <url><loc>https://costei-eng.github.io/Maennedorf/?lang=fr</loc><lastmod>2026-12-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://costei-eng.github.io/Maennedorf/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://costei-eng.github.io/Maennedorf/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://costei-eng.github.io/Maennedorf/?lang=it"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://costei-eng.github.io/Maennedorf/?lang=fr"/>
+  <url><loc>https://maennedorf.aava.ch/?lang=fr</loc><lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maennedorf.aava.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maennedorf.aava.ch/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://maennedorf.aava.ch/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maennedorf.aava.ch/?lang=fr"/>
   </url>
 </urlset>

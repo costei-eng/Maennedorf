@@ -169,7 +169,7 @@ def write_puffer(puffer):
 
 
 OUT_AUF = os.path.join(os.path.dirname(__file__), "..", "aufenthalte.json")
-SEITE = "https://costei-eng.github.io/Maennedorf/reinigung.html"
+SEITE = "https://maennedorf.aava.ch/reinigung.html"
 
 
 def melden(titel, text, klick=SEITE):
