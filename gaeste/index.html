@@ -60,6 +60,15 @@ section h2{font-size:28px;margin-bottom:12px}
 .gf-star.on{color:#c9a227}
 .gf-msg{margin:0;color:var(--muted)}.gf-msg.err{color:var(--red)}
 .gf-done{color:var(--head);font-weight:600}
+.gf-l{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.gf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gf-meld{border:0;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:8px}
+.gf-meld legend{font-weight:600;margin-bottom:6px}
+.gf-r{display:flex;align-items:center;gap:8px;min-height:40px}
+.gf-r input{width:auto!important;min-height:0!important}
+.gf-on{display:flex;flex-direction:column;gap:10px}.gf-on[hidden]{display:none}
+#checkin{scroll-margin-top:72px}
+.gf-ds{font-size:13px;margin:0;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -75,7 +84,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px cal
 <script>
 /* Plattform-Modus (Entscheid 09.12.2026): Standard = Plattformgäste (Airbnb, Booking, Vrbo, Interhome) – ohne Direktbuchungs-Hinweis, ohne Feedbackformular. Nur Direktbucher erhalten den Link mit ?direkt und sehen beides. */
 var DIREKT = /[?&]direkt(=|&|$)/.test(location.search);
-/* Gäste-Formulare (Kontakt + Feedback) über Web3Forms. Identischer Block in Pontresina-/index.html und Maennedorf/gaeste/index.html – Änderungen in beiden übernehmen. Mail an Bertram immer auf Deutsch. */
+/* Gäste-Formulare (Kontakt, Feedback, Online-Check-in) über Web3Forms. Check-in: Link mit ?airbnb blendet Telefon/E-Mail aus (Airbnb-Regel, Entscheid 11.12.2026); Gästemeldung wahlweise online oder vor Ort. Identischer Block in Pontresina-/index.html und Maennedorf/gaeste/index.html – Änderungen in beiden übernehmen. Mail an Bertram immer auf Deutsch. */
 var GF = (function () {
   var KEY = "41301d19-b551-4ef5-968a-095491fa10aa";
   var T = {
@@ -96,12 +105,61 @@ var GF = (function () {
     fMsg: ["Was war gut, was können wir besser machen? (freiwillig)", "What was good, what could we improve? (optional)", "Cosa vi è piaciuto, cosa possiamo migliorare? (facoltativo)", "Qu'est-ce qui était bien, que pouvons-nous améliorer ? (facultatif)"],
     fName: ["Name (freiwillig)", "Name (optional)", "Nome (facoltativo)", "Nom (facultatif)"],
     stars: ["Bitte zuerst Sterne wählen.", "Please choose the stars first.", "Scegliete prima le stelle.", "Choisissez d'abord les étoiles."],
-    fOk: ["Herzlichen Dank für Ihr Feedback!", "Thank you very much for your feedback!", "Grazie mille per il feedback!", "Merci beaucoup pour votre avis !"]
+    fOk: ["Herzlichen Dank für Ihr Feedback!", "Thank you very much for your feedback!", "Grazie mille per il feedback!", "Merci beaucoup pour votre avis !"],
+    cT: ["🧳 Online-Check-in", "🧳 Online check-in", "🧳 Check-in online", "🧳 Enregistrement en ligne"],
+    cP: ["Bitte vor der Anreise kurz ausfüllen – so können wir alles für Sie vorbereiten. Dauert 2 Minuten.", "Please fill in briefly before you arrive – so we can prepare everything for you. Takes 2 minutes.", "Compilate brevemente prima dell'arrivo – così prepariamo tutto per voi. Bastano 2 minuti.", "Merci de remplir avant votre arrivée – nous pourrons tout préparer pour vous. 2 minutes suffisent."],
+    cName: ["Vor- und Nachname *", "First and last name *", "Nome e cognome *", "Prénom et nom *"],
+    cTel: ["Handy (für WhatsApp) *", "Mobile (for WhatsApp) *", "Cellulare (per WhatsApp) *", "Portable (pour WhatsApp) *"],
+    cMail: ["E-Mail", "Email", "E-mail", "E-mail"],
+    cIn: ["Anreisedatum *", "Arrival date *", "Data di arrivo *", "Date d'arrivée *"],
+    cInT: ["Voraussichtliche Ankunftszeit *", "Expected arrival time *", "Orario di arrivo previsto *", "Heure d'arrivée prévue *"],
+    cOutT: ["Voraussichtliche Abreisezeit", "Expected departure time", "Orario di partenza previsto", "Heure de départ prévue"],
+    cAd: ["Erwachsene *", "Adults *", "Adulti *", "Adultes *"],
+    cKi: ["Kinder", "Children", "Bambini", "Enfants"],
+    cAuto: ["Autokennzeichen (für den Gästeparkplatz)", "Car number plate (for the guest parking space)", "Targa dell'auto (per il posto auto ospiti)", "Plaque d'immatriculation (pour la place visiteurs)"],
+    cLang: ["Sprache für unsere Nachrichten", "Language for our messages", "Lingua per i nostri messaggi", "Langue de nos messages"],
+    cMeld: ["Gästemeldung (gesetzlich vorgeschrieben)", "Guest registration (required by law)", "Notifica degli ospiti (obbligo di legge)", "Déclaration des hôtes (obligation légale)"],
+    cMeldOn: ["Jetzt online ausfüllen", "Fill in online now", "Compilare ora online", "Remplir en ligne maintenant"],
+    cMeldVo: ["Vor Ort ausfüllen (Formular liegt in der Wohnung)", "Fill in on site (form is in the apartment)", "Compilare sul posto (il modulo è nell'appartamento)", "Remplir sur place (formulaire dans le logement)"],
+    cStr: ["Strasse und Nr. *", "Street and no. *", "Via e n. *", "Rue et n° *"],
+    cOrt: ["PLZ und Ort *", "Postcode and town *", "CAP e località *", "NPA et localité *"],
+    cLand: ["Land *", "Country *", "Paese *", "Pays *"],
+    cGeb: ["Geburtsdatum *", "Date of birth *", "Data di nascita *", "Date de naissance *"],
+    cNat: ["Nationalität *", "Nationality *", "Nazionalità *", "Nationalité *"],
+    cMit: ["Mitreisende: Name und Geburtsdatum (eine Person pro Zeile)", "Fellow travellers: name and date of birth (one person per line)", "Accompagnatori: nome e data di nascita (una persona per riga)", "Personnes qui vous accompagnent : nom et date de naissance (une par ligne)"],
+    cBem: ["Wünsche oder Bemerkungen (freiwillig)", "Requests or comments (optional)", "Desideri o osservazioni (facoltativo)", "Souhaits ou remarques (facultatif)"],
+    cDs: ["Wir verwenden Ihre Angaben nur für Ihren Aufenthalt und die gesetzliche Gästemeldung.", "We use your details only for your stay and the statutory guest registration.", "Usiamo i vostri dati solo per il soggiorno e la notifica degli ospiti prevista dalla legge.", "Nous utilisons vos données uniquement pour votre séjour et la déclaration légale des hôtes."],
+    cNeed: ["Bitte alle Felder mit * ausfüllen.", "Please fill in all fields marked *.", "Compilate tutti i campi con *.", "Veuillez remplir tous les champs marqués *."],
+    cOk: ["Danke! Ihr Check-in ist bei uns angekommen. Wir freuen uns auf Sie.", "Thank you! Your check-in has reached us. We look forward to welcoming you.", "Grazie! Il check-in ci è arrivato. Vi aspettiamo con piacere.", "Merci ! Votre enregistrement nous est parvenu. Au plaisir de vous accueillir."],
+    lname: ["Deutsch", "English", "Italiano", "Français"]
   };
   var LG = ["de", "en", "it", "fr"];
+  var AIRBNB = /[?&]airbnb(=|&|$)/.test(location.search);
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function html(kind, l) {
+  function inp(n, lab, type, ac) { return '<label class="gf-l">' + lab + '<input name="' + n + '" type="' + (type || "text") + '"' + (ac ? ' autocomplete="' + ac + '"' : "") + "></label>"; }
+  function html(kind, l, opt) {
     var bot = '<input type="checkbox" name="botcheck" class="gf-bot" tabindex="-1" autocomplete="off" aria-hidden="true">';
+    if (kind === "checkin") {
+      var lo = LG.map(function (x, i) { return '<option value="' + x + '"' + (i === l ? " selected" : "") + ">" + T.lname[i] + "</option>"; }).join("");
+      return '<div class="c gf-box" id="checkin"><h3>' + T.cT[l] + "</h3><p>" + T.cP[l] + '</p><form class="gf" data-kind="checkin" novalidate>' + bot +
+        inp("name", T.cName[l], "text", "name") +
+        (AIRBNB ? "" : inp("tel", T.cTel[l], "tel", "tel") + inp("mail", T.cMail[l], "email", "email")) +
+        '<div class="gf-row">' + inp("ankunft", T.cIn[l], "date") + inp("zeit", T.cInT[l], "time") + "</div>" +
+        '<div class="gf-row">' + inp("abreise", T.cOutT[l], "time") + "</div>" +
+        '<div class="gf-row">' + '<label class="gf-l">' + T.cAd[l] + '<input name="erw" type="number" min="1" max="6" value="2"></label>' +
+        '<label class="gf-l">' + T.cKi[l] + '<input name="kinder" type="number" min="0" max="6" value="0"></label></div>' +
+        (opt && opt.auto ? inp("auto", T.cAuto[l], "text") : "") +
+        '<label class="gf-l">' + T.cLang[l] + '<select name="sprache">' + lo + "</select></label>" +
+        '<fieldset class="gf-meld"><legend>' + T.cMeld[l] + "</legend>" +
+        '<label class="gf-r"><input type="radio" name="meld" value="online"> ' + T.cMeldOn[l] + "</label>" +
+        '<label class="gf-r"><input type="radio" name="meld" value="vorort" checked> ' + T.cMeldVo[l] + "</label>" +
+        '<div class="gf-on" hidden>' + inp("str", T.cStr[l], "text", "street-address") + '<div class="gf-row">' + inp("ort", T.cOrt[l], "text", "address-level2") + inp("land", T.cLand[l], "text", "country-name") + "</div>" +
+        '<div class="gf-row">' + inp("geb", T.cGeb[l], "date", "bday") + inp("nat", T.cNat[l], "text") + "</div>" +
+        '<label class="gf-l">' + T.cMit[l] + '<textarea name="mit" rows="2"></textarea></label></div></fieldset>' +
+        '<label class="gf-l">' + T.cBem[l] + '<textarea name="text" rows="2"></textarea></label>' +
+        '<p class="gf-ds">' + T.cDs[l] + "</p>" +
+        '<button type="submit" class="gf-send">' + T.send[l] + '</button><p class="gf-msg" role="status"></p></form></div>';
+    }
     if (kind === "feedback") {
       var st = ""; for (var i = 1; i <= 5; i++) st += '<button type="button" class="gf-star" data-s="' + i + '" aria-label="' + i + '">☆</button>';
       return '<div class="c gf-box"><h3>' + T.fT[l] + "</h3><p>" + T.fP[l] + '</p><form class="gf" data-kind="feedback" novalidate>' + bot +
@@ -123,6 +181,10 @@ var GF = (function () {
     Array.prototype.forEach.call(root.querySelectorAll("form.gf"), function (f) {
       var msg = f.querySelector(".gf-msg"), btn = f.querySelector(".gf-send");
       var stars = f.querySelectorAll(".gf-star");
+      var onBox = f.querySelector(".gf-on");
+      Array.prototype.forEach.call(f.querySelectorAll('input[name="meld"]'), function (r) {
+        r.addEventListener("change", function () { if (onBox) onBox.hidden = f.querySelector('input[name="meld"]:checked').value !== "online"; });
+      });
       Array.prototype.forEach.call(stars, function (b) {
         b.addEventListener("click", function () {
           var n = +b.getAttribute("data-s"); f.sterne.value = n;
@@ -132,9 +194,25 @@ var GF = (function () {
       f.addEventListener("submit", function (e) {
         e.preventDefault();
         if (f.botcheck.checked) return;
-        var fb = f.getAttribute("data-kind") === "feedback", text = f.text.value.trim(), name = f.name.value.trim();
+        var kind = f.getAttribute("data-kind"), fb = kind === "feedback", ci = kind === "checkin", text = f.text.value.trim(), name = f.name.value.trim();
         var subject, body, mail = "";
-        if (fb) {
+        function v(n) { return f[n] ? String(f[n].value).trim() : ""; }
+        function dch(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? m[3] + "." + m[2] + "." + m[1] : (d || "–"); }
+        if (ci) {
+          var online = f.querySelector('input[name="meld"]:checked').value === "online";
+          var req = ["name", "ankunft", "zeit", "erw"].concat(AIRBNB ? [] : ["tel"]).concat(online ? ["str", "ort", "land", "geb", "nat"] : []);
+          if (req.some(function (n) { return !v(n); })) { msg.textContent = T.cNeed[l]; msg.className = "gf-msg err"; return; }
+          if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("mail"))) mail = v("mail");
+          subject = "Check-in " + objekt + ": " + name + ", Anreise " + dch(v("ankunft")) + " " + v("zeit");
+          body = "Online-Check-in über die Gästeseite" + (AIRBNB ? " (Airbnb-Link, ohne Kontaktdaten)" : "") + "\n\nObjekt: " + objekt + "\nName: " + name +
+            (AIRBNB ? "" : "\nHandy: " + v("tel") + "\nE-Mail: " + (v("mail") || "–")) +
+            "\nAnreise: " + dch(v("ankunft")) + ", ca. " + v("zeit") + " Uhr\nAbreisezeit: " + (v("abreise") ? v("abreise") + " Uhr" : "–") +
+            "\nErwachsene: " + v("erw") + "\nKinder: " + (v("kinder") || "0") +
+            (f.auto ? "\nAutokennzeichen: " + (v("auto") || "–") : "") +
+            "\nSprache für Nachrichten: " + v("sprache").toUpperCase() + " (Seite: " + lang.toUpperCase() + ")" +
+            "\n\nGästemeldung: " + (online ? "ONLINE ausgefüllt\nAdresse: " + v("str") + ", " + v("ort") + ", " + v("land") + "\nGeburtsdatum: " + dch(v("geb")) + "\nNationalität: " + v("nat") + "\nMitreisende:\n" + (v("mit") || "–") : "wird VOR ORT ausgefüllt (Formular in der Wohnung bereitlegen)") +
+            "\n\nBemerkungen:\n" + (text || "–");
+        } else if (fb) {
           if (!f.sterne.value) { msg.textContent = T.stars[l]; msg.className = "gf-msg err"; return; }
           var n = +f.sterne.value;
           subject = "Feedback " + objekt + ": " + new Array(n + 1).join("★") + new Array(6 - n).join("☆");
@@ -148,11 +226,11 @@ var GF = (function () {
           body = "Nachricht über die Gästeseite\n\nObjekt: " + objekt + "\nAnliegen: " + topic + "\nSprache des Gastes: " + lang.toUpperCase() + "\nName: " + (name || "–") + "\nKontakt: " + reach + "\n\nNachricht:\n" + text;
         }
         btn.disabled = true; msg.textContent = T.sending[l]; msg.className = "gf-msg";
-        var data = { access_key: KEY, subject: subject, from_name: "Gästeseite " + objekt, name: name || "Gast", message: body };
+        var data = { access_key: KEY, subject: subject, from_name: (ci ? "Check-in " : "Gästeseite ") + objekt, name: name || "Gast", message: body };
         if (mail) data.email = mail;
         fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
           .then(function (r) { return r.json(); })
-          .then(function (j) { if (!j.success) throw new Error("nok"); f.parentNode.innerHTML = "<h3>" + (fb ? T.fT[l] : T.kT[l]) + '</h3><p class="gf-done">' + esc(fb ? T.fOk[l] : T.ok[l]) + "</p>"; })
+          .then(function (j) { if (!j.success) throw new Error("nok"); f.parentNode.innerHTML = "<h3>" + (ci ? T.cT[l] : fb ? T.fT[l] : T.kT[l]) + '</h3><p class="gf-done">' + esc(ci ? T.cOk[l] : fb ? T.fOk[l] : T.ok[l]) + "</p>"; })
           .catch(function () { msg.textContent = T.fail[l]; msg.className = "gf-msg err"; btn.disabled = false; });
       });
     });
@@ -315,7 +393,8 @@ function section(s, l) {
   var body = typeof s[2] === "string" ? '<div id="list-' + s[2] + '">' + list(s[2], l) + "</div>" : '<div class="cards">' + s[2].map(function (c) { return card(c, l); }).join("") + "</div>";
   var top = s[0] === "notfall" ? '<div class="sos">' + SOS.map(function (x) { return '<a href="tel:' + x[0] + '"><b>' + x[0] + "</b>" + x[1][l] + "</a>"; }).join("") + "</div>" : "";
   var extra = s[0] === "notfall" ? '<div id="lock" style="margin-top:12px"></div><div class="gfw">' + GF.html("kontakt", l) + "</div>" :
-              s[0] === "abreise" && DIREKT ? '<div class="gfw">' + GF.html("feedback", l) + "</div>" : "";
+              s[0] === "abreise" && DIREKT ? '<div class="gfw">' + GF.html("feedback", l) + "</div>" :
+              s[0] === "aufenthalt" ? '<div class="gfw">' + GF.html("checkin", l, { auto: true }) + "</div>" : "";
   return '<section id="' + s[0] + '"><h2>' + s[1][l] + "</h2>" + top + body + extra + "</section>";
 }
 function render() {
@@ -327,6 +406,7 @@ function render() {
   $("main").innerHTML = SEC.map(function (s) { return section(s, l); }).join("");
   lockView();
   GF.bind($("main"), lang, "Gartenstudio Männedorf");
+  if (/[?&]checkin(=|&|$)/.test(location.search)) setTimeout(function () { var c = document.getElementById("checkin"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300);
 }
 function relist(kind) { var box = $("list-" + kind); if (box) box.innerHTML = list(kind, L.indexOf(lang)); }
 function save() { try { localStorage.setItem("gm_favs", JSON.stringify(favs)); } catch (x) {} }
