@@ -179,6 +179,8 @@
 <script src="config.js?v=20261212"></script>
 <script src="assets/app.js?v=20261212"></script>
 <script>/* Menü im Titelbild: beim Scrollen weisse Leiste, auf dem Handy ☰ (12.12.2026) */
+(function(){/* Seite beginnt beim Öffnen immer oben, auch mit altem Link …#anfrage */
+if(location.hash==="#anfrage"){history.replaceState(null,"",location.pathname+location.search);if("scrollRestoration" in history)history.scrollRestoration="manual";window.scrollTo(0,0);window.addEventListener("load",function(){window.scrollTo(0,0)});}})();
 (function(){var n=document.getElementById("topnav"),b=document.getElementById("menu-btn");
 function f(){n.classList.toggle("solid",window.scrollY>40)}window.addEventListener("scroll",f,{passive:true});f();
 b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)});
