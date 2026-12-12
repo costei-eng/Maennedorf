@@ -1,12 +1,11 @@
 {
- "stand": "2026-12-06T12:32Z",
- "aufenthalte": [
+ "stand": "2026-12-12T18:14Z",
+ "aufenthalte": [],
+ "storniert": [
   {
    "an": "2026-12-25",
    "ab": "2026-12-28",
-   "reinigung": "2026-12-28",
-   "neu_seit": null
+   "seit": "2026-12-12T18:14Z"
   }
- ],
- "storniert": []
+ ]
 }
