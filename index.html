@@ -28,7 +28,19 @@
 </head>
 <body>
 <header class="hero" id="hero">
+<nav aria-label="Abschnitte" class="topnav" id="topnav">
+<a class="brand" href="#hero">Gartenstudio Männedorf</a>
+<button aria-expanded="false" aria-label="Menü" class="menu-btn" id="menu-btn" type="button"><span></span></button>
+<div class="nav-links" id="nav-links">
+<a data-i18n="t06" href="#fotos">Fotos</a>
+<a data-i18n="t07" href="#wohnung">Studio</a>
+<a data-i18n="t08" href="#ausfluege">Ausflüge</a>
+<a data-i18n="t09" data-needs="preise" href="#preise">Preise</a>
+<a data-i18n="t10" href="#belegung">Belegung</a>
+<a class="nav-cta" data-i18n="t11" href="#anfrage">Anfrage</a>
 <div aria-label="Sprache / Language" class="langs" id="langs"></div>
+</div>
+</nav>
 <div class="hero-text">
 <p class="eyebrow" data-i18n="t01">Männedorf am Zürichsee</p>
 <h1 data-i18n="t02">Ruhiges Gartenstudio nahe See</h1>
@@ -39,14 +51,6 @@
 </div>
 </div>
 </header>
-<nav aria-label="Abschnitte" class="tabs">
-<a data-i18n="t06" href="#fotos">Fotos</a>
-<a data-i18n="t07" href="#wohnung">Studio</a>
-<a data-i18n="t08" href="#ausfluege">Ausflüge</a>
-<a data-i18n="t09" data-needs="preise" href="#preise">Preise</a>
-<a data-i18n="t10" href="#belegung">Belegung</a>
-<a data-i18n="t11" href="#anfrage">Anfrage</a>
-</nav>
 <main>
 <section id="fotos">
 <h2 data-i18n="t12">Fotos</h2>
@@ -170,5 +174,11 @@
 <script src="assets/i18n.js"></script>
 <script src="config.js"></script>
 <script src="assets/app.js"></script>
+<script>/* Menü im Titelbild: beim Scrollen weisse Leiste, auf dem Handy ☰ (12.12.2026) */
+(function(){var n=document.getElementById("topnav"),b=document.getElementById("menu-btn");
+function f(){n.classList.toggle("solid",window.scrollY>40)}window.addEventListener("scroll",f,{passive:true});f();
+b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)});
+n.addEventListener("click",function(e){if(e.target.closest(".nav-links a")){n.classList.remove("open");b.setAttribute("aria-expanded",false)}});})();</script>
+
 </body>
 </html>
