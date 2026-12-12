@@ -40,34 +40,14 @@
 </div>
 </header>
 <nav aria-label="Abschnitte" class="tabs">
-<a data-i18n="t11" href="#anfrage">Anfrage</a>
 <a data-i18n="t06" href="#fotos">Fotos</a>
 <a data-i18n="t07" href="#wohnung">Studio</a>
 <a data-i18n="t08" href="#ausfluege">Ausflüge</a>
 <a data-i18n="t09" data-needs="preise" href="#preise">Preise</a>
 <a data-i18n="t10" href="#belegung">Belegung</a>
+<a data-i18n="t11" href="#anfrage">Anfrage</a>
 </nav>
 <main>
-<section id="anfrage">
-<h2 data-i18n="t71">Anfrage</h2>
-<p class="note" data-i18n="t71b">Unverbindlich anfragen – wir antworten in der Regel innerhalb eines Tages. Freie Daten siehe <a href="#belegung">Belegung</a>.</p>
-<form id="form" novalidate="">
-<div class="row">
-<label><span data-i18n="t72">Anreise</span><input name="von" required="" type="date"/></label>
-<label><span data-i18n="t73">Abreise</span><input name="bis" required="" type="date"/></label>
-</div>
-<label><span data-i18n="t74">Gäste</span><select name="gaeste"><option>1</option><option selected="">2</option></select>
-</label>
-<label><span data-i18n="t75">Name</span><input autocomplete="name" name="name" required="" type="text"/></label>
-<label><span data-i18n="t76">E-Mail (für unsere Antwort)</span><input autocomplete="email" name="email" required="" type="email"/></label>
-<input autocomplete="off" hidden="" name="botcheck" tabindex="-1" type="checkbox"/>
-<label><span data-i18n="t77">Nachricht (optional)</span><textarea name="text" rows="3"></textarea></label>
-<p class="note" data-i18n="tds">Ihre Angaben verwenden wir nur für Ihre Anfrage – <a href="rechtliches.html#datenschutz">Datenschutz</a>.</p>
-<p class="form-msg" id="form-msg" role="status"></p>
-<button class="btn btn-block" data-i18n="t78" type="submit">Anfrage senden</button>
-</form>
-<div class="platforms" id="platforms"></div>
-</section>
 <section id="fotos">
 <h2 data-i18n="t12">Fotos</h2>
 <div class="gallery" id="gallery"></div>
@@ -157,6 +137,26 @@
     </p>
 </section>
 
+<section id="anfrage">
+<h2 data-i18n="t71">Anfrage</h2>
+<p class="note" data-i18n="t71b">Unverbindlich anfragen – wir antworten in der Regel innerhalb eines Tages. Freie Daten siehe <a href="#belegung">Belegung</a>.</p>
+<form id="form" novalidate="">
+<div class="row">
+<label><span data-i18n="t72">Anreise</span><input name="von" required="" type="date"/></label>
+<label><span data-i18n="t73">Abreise</span><input name="bis" required="" type="date"/></label>
+</div>
+<label><span data-i18n="t74">Gäste</span><select name="gaeste"><option>1</option><option selected="">2</option></select>
+</label>
+<label><span data-i18n="t75">Name</span><input autocomplete="name" name="name" required="" type="text"/></label>
+<label><span data-i18n="t76">E-Mail (für unsere Antwort)</span><input autocomplete="email" name="email" required="" type="email"/></label>
+<input autocomplete="off" hidden="" name="botcheck" tabindex="-1" type="checkbox"/>
+<label><span data-i18n="t77">Nachricht (optional)</span><textarea name="text" rows="3"></textarea></label>
+<p class="note" data-i18n="tds">Ihre Angaben verwenden wir nur für Ihre Anfrage – <a href="rechtliches.html#datenschutz">Datenschutz</a>.</p>
+<p class="form-msg" id="form-msg" role="status"></p>
+<button class="btn btn-block" data-i18n="t78" type="submit">Anfrage senden</button>
+</form>
+<div class="platforms" id="platforms"></div>
+</section>
 </main>
 <footer>
 <p data-i18n="t79">Gartenstudio Männedorf · Rauchfreies Haus · <a href="https://pontresina.aava.ch/pontresina/">Ferienwohnung Chesa Romana Pontresina</a></p>
