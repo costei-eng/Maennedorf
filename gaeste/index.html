@@ -87,7 +87,16 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px cal
 <footer id="foot"></footer>
 <script>
 /* Plattform-Modus (Entscheid 09.12.2026): Standard = Plattformgäste (Airbnb, Booking, Vrbo, Interhome) – ohne Direktbuchungs-Hinweis, ohne Feedbackformular. Nur Direktbucher erhalten den Link mit ?direkt und sehen beides. */
-var DIREKT = /[?&]direkt(=|&|$)/.test(location.search);
+/* Direktbucher-Modus: ?direkt merkt sich das Gerät 60 Tage (auch für die installierte App, die ohne «?direkt» startet); ?plattform setzt zurück. */
+var DIREKT = (function () {
+  var k = "aava_direkt", q = location.search, d = /[?&]direkt(=|&|$)/.test(q);
+  try {
+    if (d) { localStorage.setItem(k, String(Date.now())); return true; }
+    if (/[?&]plattform(=|&|$)/.test(q)) { localStorage.removeItem(k); return false; }
+    var t = +localStorage.getItem(k) || 0;
+    return t > 0 && Date.now() - t < 60 * 864e5;
+  } catch (e) { return d; }
+})();
 /* Gäste-Formulare (Kontakt, Feedback, Online-Check-in) über Web3Forms. Check-in: Link mit ?airbnb blendet Telefon/E-Mail aus (Airbnb-Regel, Entscheid 11.12.2026); Gästemeldung wahlweise online oder vor Ort. Identischer Block in Pontresina-/index.html und Maennedorf/gaeste/index.html – Änderungen in beiden übernehmen. Mail an Bertram immer auf Deutsch. */
 var GF = (function () {
   var KEY = "41301d19-b551-4ef5-968a-095491fa10aa";
