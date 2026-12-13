@@ -1,10 +1,10 @@
 name: Belegung aktualisieren
 
-# Holt alle 3 Stunden die Belegung von Airbnb/Booking und schreibt belegung.json.
+# Holt stündlich (GitHub startet geplante Läufe oft verspätet) die Belegung von Airbnb/Booking und schreibt belegung.json.
 # Voraussetzung: Secrets ICAL_AIRBNB und/oder ICAL_BOOKING (Settings → Secrets → Actions).
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       diagnose:
