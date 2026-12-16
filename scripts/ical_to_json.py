@@ -198,6 +198,12 @@ def write_aufenthalte(stays, puffer, today):
     for s, e in stays:
         if (e - s).days < 2:  # Einzelsperren (privat) brauchen keine Reinigung
             continue
+        # Laufender Aufenthalt: Portale kürzen den Beginn täglich (vergangene Nächte fallen weg).
+        # Gleiche Abreise und früherer Beginn bekannt -> ursprüngliches Anreisedatum behalten, keine Meldung.
+        if s <= today:
+            frueher = [an for an, ab in alte if ab == e.isoformat() and an < s.isoformat()]
+            if frueher:
+                s = dt.date.fromisoformat(min(frueher))
         k = (s.isoformat(), e.isoformat())
         neu.append({"an": k[0], "ab": k[1], "reinigung": reinigung_samira(e).isoformat(),
                     "neu_seit": alte[k]["neu_seit"] if k in alte else (jetzt if alt else None)})
