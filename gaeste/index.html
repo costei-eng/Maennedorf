@@ -126,6 +126,7 @@ var GF = (function () {
     cMail: ["E-Mail", "Email", "E-mail", "E-mail"],
     cIn: ["Anreisedatum *", "Arrival date *", "Data di arrivo *", "Date d'arrivée *"],
     cInT: ["Voraussichtliche Ankunftszeit *", "Expected arrival time *", "Orario di arrivo previsto *", "Heure d'arrivée prévue *"],
+    cOut: ["Abreisedatum *", "Departure date *", "Data di partenza *", "Date de départ *"],
     cOutT: ["Voraussichtliche Abreisezeit", "Expected departure time", "Orario di partenza previsto", "Heure de départ prévue"],
     cAd: ["Erwachsene *", "Adults *", "Adulti *", "Adultes *"],
     cKi: ["Kinder", "Children", "Bambini", "Enfants"],
@@ -143,6 +144,7 @@ var GF = (function () {
     cBem: ["Wünsche oder Bemerkungen (freiwillig)", "Requests or comments (optional)", "Desideri o osservazioni (facoltativo)", "Souhaits ou remarques (facultatif)"],
     cDs: ["Wir verwenden Ihre Angaben nur für Ihren Aufenthalt und die gesetzliche Gästemeldung.", "We use your details only for your stay and the statutory guest registration.", "Usiamo i vostri dati solo per il soggiorno e la notifica degli ospiti prevista dalla legge.", "Nous utilisons vos données uniquement pour votre séjour et la déclaration légale des hôtes."],
     cNeed: ["Bitte alle Felder mit * ausfüllen.", "Please fill in all fields marked *.", "Compilate tutti i campi con *.", "Veuillez remplir tous les champs marqués *."],
+    cOrd: ["Das Abreisedatum muss nach dem Anreisedatum liegen.", "The departure date must be after the arrival date.", "La data di partenza deve essere successiva alla data di arrivo.", "La date de départ doit être postérieure à la date d'arrivée."],
     cOk: ["Danke! Ihr Check-in ist bei uns angekommen. Wir freuen uns auf Sie.", "Thank you! Your check-in has reached us. We look forward to welcoming you.", "Grazie! Il check-in ci è arrivato. Vi aspettiamo con piacere.", "Merci ! Votre enregistrement nous est parvenu. Au plaisir de vous accueillir."],
     lname: ["Deutsch", "English", "Italiano", "Français"]
   };
@@ -158,7 +160,7 @@ var GF = (function () {
         inp("name", T.cName[l], "text", "name") +
         (AIRBNB ? "" : inp("tel", T.cTel[l], "tel", "tel") + inp("mail", T.cMail[l], "email", "email")) +
         '<div class="gf-row">' + inp("ankunft", T.cIn[l], "date") + inp("zeit", T.cInT[l], "time") + "</div>" +
-        '<div class="gf-row">' + inp("abreise", T.cOutT[l], "time") + "</div>" +
+        '<div class="gf-row">' + inp("abdatum", T.cOut[l], "date") + inp("abreise", T.cOutT[l], "time") + "</div>" +
         '<div class="gf-row">' + '<label class="gf-l">' + T.cAd[l] + '<input name="erw" type="number" min="1" max="6" value="2"></label>' +
         '<label class="gf-l">' + T.cKi[l] + '<input name="kinder" type="number" min="0" max="6" value="0"></label></div>' +
         (opt && opt.auto ? inp("auto", T.cAuto[l], "text") : "") +
@@ -213,13 +215,14 @@ var GF = (function () {
         function dch(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? m[3] + "." + m[2] + "." + m[1] : (d || "–"); }
         if (ci) {
           var online = f.querySelector('input[name="meld"]:checked').value === "online";
-          var req = ["name", "ankunft", "zeit", "erw"].concat(AIRBNB ? [] : ["tel"]).concat(online ? ["str", "ort", "land", "geb", "nat"] : []);
+          var req = ["name", "ankunft", "zeit", "abdatum", "erw"].concat(AIRBNB ? [] : ["tel"]).concat(online ? ["str", "ort", "land", "geb", "nat"] : []);
           if (req.some(function (n) { return !v(n); })) { msg.textContent = T.cNeed[l]; msg.className = "gf-msg err"; return; }
+          if (v("abdatum") <= v("ankunft")) { msg.textContent = T.cOrd[l]; msg.className = "gf-msg err"; return; }
           if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("mail"))) mail = v("mail");
           subject = "Check-in " + objekt + ": " + name + ", Anreise " + dch(v("ankunft")) + " " + v("zeit");
           body = "Online-Check-in über die Gästeseite" + (AIRBNB ? " (Airbnb-Link, ohne Kontaktdaten)" : "") + "\n\nObjekt: " + objekt + "\nName: " + name +
             (AIRBNB ? "" : "\nHandy: " + v("tel") + "\nE-Mail: " + (v("mail") || "–")) +
-            "\nAnreise: " + dch(v("ankunft")) + ", ca. " + v("zeit") + " Uhr\nAbreisezeit: " + (v("abreise") ? v("abreise") + " Uhr" : "–") +
+            "\nAnreise: " + dch(v("ankunft")) + ", ca. " + v("zeit") + " Uhr\nAbreise: " + dch(v("abdatum")) + "\nAbreisezeit: " + (v("abreise") ? v("abreise") + " Uhr" : "–") +
             "\nErwachsene: " + v("erw") + "\nKinder: " + (v("kinder") || "0") +
             (f.auto ? "\nAutokennzeichen: " + (v("auto") || "–") : "") +
             "\nSprache für Nachrichten: " + v("sprache").toUpperCase() + " (Seite: " + lang.toUpperCase() + ")" +
