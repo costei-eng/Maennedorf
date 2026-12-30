@@ -6,3 +6,8 @@
 - Online-Check-in: /checkin (Plattform), /checkin-airbnb (Airbnb), /checkin-direkt (Direktbucher)
 - Layout (12.12.2026): Menü `#topnav` im Titelbild, Steuerung per kleinem Script am Ende von index.html (nicht in app.js); Rechner ab 900 px breit (max. 1180 px) und zweispaltig (Titel links). Formular am Seitenende, kein fixer Anfrage-Knopf (zu aufdringlich). Gleich in Pontresina und Männedorf halten.
 - Nach jeder Änderung an CSS/JS die Versionsnummer `?v=JJJJMMTT` in index.html erhöhen (sonst zeigen Browser die alte Fassung aus dem Zwischenspeicher).
+
+## KI-Assistenten (Entscheid 30.12.2026)
+- `tools/ki_dateien.py` (gleich in beiden Repos) schreibt aus `tools/ki_fakten.json` und `belegung.json` die Dateien `llms.txt`, `mieten/index.html` und den Text zwischen den Marken `KI-FREI`/`KI-PREIS` der Startseite. Läuft im Workflow «Belegung aktualisieren». Diese Stellen nie von Hand ändern.
+- Ändern sich Fakten oder Preishinweise (`config.js`), auch `tools/ki_fakten.json` nachführen und das Skript laufen lassen.
+- Anfrage-Link mit Reisedaten: `?von=JJJJ-MM-TT&bis=JJJJ-MM-TT&gaeste=N` füllt nur das Formular, gesendet wird vom Gast. Nur für KI-Assistenten; Bertram gibt weiterhin `/mieten` ohne «?» weiter. Nie an Plattformgäste.

@@ -166,6 +166,18 @@
     }
   });
 
+  /* Vorausgefüllte Reisedaten: ?von=JJJJ-MM-TT&bis=JJJJ-MM-TT&gaeste=N (z. B. von KI-Assistenten, 30.12.2026) */
+  try {
+    var pq = new URLSearchParams(location.search), pv = pq.get("von"), pb = pq.get("bis"), pg = pq.get("gaeste");
+    var tag = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(parse(s)) && iso(parse(s)) === s; };
+    if (tag(pv) && pv >= todayIso) {
+      form.von.value = pv; form.von.dispatchEvent(new Event("change"));
+      if (tag(pb) && pb > pv) form.bis.value = pb;
+      window.addEventListener("load", function () { setTimeout(function () { $("#anfrage").scrollIntoView(); }, 300); });
+    }
+    if ([].some.call(form.gaeste.options, function (o) { return o.value === pg; })) form.gaeste.value = pg;
+  } catch (e) {}
+
   function fehler(t) { msg.textContent = t; msg.className = "form-msg err"; }
 
   /* Versand: mit Web3Forms (Mailadresse bleibt verborgen), sonst Mailprogramm */

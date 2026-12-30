@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maennedorf.aava.ch/sitemap.xml
