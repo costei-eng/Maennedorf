@@ -38,7 +38,7 @@
       if (lang === "de") url.searchParams.delete("lang"); else url.searchParams.set("lang", lang);
       history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch (e) {}
-    renderGallery(); renderPrices(); renderCalendar(); renderStand(); renderPlatforms();
+    renderGallery(); renderPrices(); renderWochen(); renderCalendar(); renderStand(); renderPlatforms();
   }
 
   var langBox = $("#langs");
@@ -92,6 +92,34 @@
       var li = document.createElement("li"); li.textContent = (tr && tr[i]) || t; ul.appendChild(li);
     });
   }
+
+  /* ---------- Direktpreise je freie Woche (nur wenn preise.liste gesetzt, erzeugt von tools/ki_dateien.py) ---------- */
+  var wochen = [], alleWochen = false;
+  var chf = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, "'"); };
+  function renderWochen() {
+    var box = $("#week-prices"); if (!box) return;
+    var heute = iso(new Date()), u = U();
+    var w = wochen.filter(function (x) { return x[0] > heute && !busy[x[0]]; });
+    box.hidden = !w.length; box.innerHTML = "";
+    if (!w.length) return;
+    var kurz = function (s, j) { return parse(s).toLocaleDateString(LOC[lang], j ? { day: "numeric", month: "numeric", year: "numeric" } : { day: "numeric", month: "numeric" }); };
+    var h = "<table><thead><tr><th>" + u.pw + "</th><th>" + u.p2 + "</th><th>" + u.p3 + "</th></tr></thead><tbody>";
+    (alleWochen ? w : w.slice(0, 6)).forEach(function (x) {
+      h += "<tr><td><button type='button' data-von='" + x[0] + "' data-bis='" + x[1] + "'>" + kurz(x[0]) + " – " + kurz(x[1], true) +
+        "</button></td><td>" + chf(x[2]) + "</td><td>" + chf(x[3]) + "</td></tr>";
+    });
+    h += "</tbody></table>";
+    if (!alleWochen && w.length > 6) h += "<button type='button' class='mehr'>" + u.pmehr + " (" + w.length + ")</button>";
+    box.innerHTML = h + "<p class='note'>" + u.ptipp + "</p>";
+  }
+  if ($("#week-prices")) $("#week-prices").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.className === "mehr") { alleWochen = true; renderWochen(); return; }
+    var f = $("#form"); f.von.value = b.getAttribute("data-von"); f.von.dispatchEvent(new Event("change"));
+    f.bis.value = b.getAttribute("data-bis"); $("#anfrage").scrollIntoView();
+  });
+  if (P && P.liste) fetch(P.liste, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (d) { wochen = d; renderWochen(); }).catch(function () {});
 
   /* ---------- Belegung ---------- */
   var busy = {};              // "2026-12-24": true  (belegte Nacht)
@@ -152,7 +180,7 @@
       }
     })
     .catch(function () { $("#cal-placeholder").hidden = false; })
-    .then(function () { renderCalendar(); renderStand(); });
+    .then(function () { renderCalendar(); renderStand(); renderWochen(); });
 
   /* ---------- Anfrage ---------- */
   var form = $("#form"), msg = $("#form-msg");
@@ -228,6 +256,8 @@
     var body = "Neue Direktanfrage über die Website\n\nObjekt: " + objekt +
       "\nAnreise: " + f(form.von.value) + "\nAbreise: " + f(form.bis.value) +
       " (" + nights + " Nächte)\nGäste: " + form.gaeste.value +
+      (function () { var x = wochen.filter(function (k) { return k[0] === form.von.value && k[1] === form.bis.value; })[0];
+        return x ? "\nDirektpreis laut Website: CHF " + chf(+form.gaeste.value > 2 ? x[3] : x[2]) : ""; })() +
       "\nSprache des Gastes: " + lang.toUpperCase() + "\nName: " + form.name.value.trim() + "\n\n" +
       (form.text.value.trim() ? "Nachricht:\n" + form.text.value.trim() + "\n" : "");
     senden(subject, body, { von: form.von.value, bis: form.bis.value, n: nights, g: form.gaeste.value });

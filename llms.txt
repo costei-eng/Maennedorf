@@ -37,7 +37,7 @@ Letzte Kalenderänderung: 2026-12-30. Verbindlich ist erst unsere Bestätigung.
 ## Anfragen
 
 Es gibt keine Sofortbuchung. Anfrage-Link mit ausgefüllten Reisedaten für den Gast: https://maennedorf.aava.ch/?von=JJJJ-MM-TT&bis=JJJJ-MM-TT&gaeste=N
-Der Gast ergänzt Name und E-Mail und sendet das Formular selbst. Wir antworten in der Regel innerhalb eines Tages mit Preis und Angebot.
+Der Gast ergänzt Name und E-Mail und sendet das Formular selbst. Wir antworten in der Regel innerhalb eines Tages mit einem verbindlichen Angebot.
 
 ## English
 
@@ -60,4 +60,4 @@ Quiet furnished garden studio in Männedorf on Lake Zurich (Switzerland) for 1 t
 - Cancellation: free up to 14 days before arrival
 - Payment: 30 % deposit, security deposit CHF 300 (refunded after departure)
 
-Free periods (earliest arrival – latest departure): see the ISO dates above. No instant booking: send the guest to https://maennedorf.aava.ch/?von=YYYY-MM-DD&bis=YYYY-MM-DD&gaeste=N (von = arrival, bis = departure, gaeste = guests). The guest adds name and e-mail and submits the form. We usually reply within one day with price and offer.
+Free periods (earliest arrival – latest departure): see the ISO dates above. No instant booking: send the guest to https://maennedorf.aava.ch/?von=YYYY-MM-DD&bis=YYYY-MM-DD&gaeste=N (von = arrival, bis = departure, gaeste = guests). The guest adds name and e-mail and submits the form. We usually reply within one day with a binding offer.

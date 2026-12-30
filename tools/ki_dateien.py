@@ -5,7 +5,9 @@ Schreibt aus tools/ki_fakten.json + belegung.json:
   llms.txt            Fakten, freie Zeiten und Anfrage-Link (DE + EN)
   mieten/index.html   gleiche Fakten als Text; Menschen werden wie bisher weitergeleitet
   Startseite          freie Zeiten und Preishinweise als Text im HTML (JavaScript ersetzt sie sofort)
-Keine Adresse, keine Telefonnummer, keine Preise in Franken, keine Gastdaten."""
+  preise.json         Direktpreis je freie Woche, nur wenn tools/preise.json vorhanden ist
+                      (Airbnb-Preis inkl. Endreinigung minus Direktrabatt, auf 5 Franken abgerundet)
+Keine Adresse, keine Telefonnummer, keine Gastdaten."""
 import datetime as dt, html, json, os, re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -58,6 +60,26 @@ def freie(busy, F, heute):
     return out
 
 
+def direktpreise(frei):
+    """{Anreise: [Preis 1–2 Gäste, Preis 3 Gäste]}; Wochen ohne vollständige Nachtpreise fehlen."""
+    if not os.path.exists(p("tools", "preise.json")):
+        return {}
+    P = json.loads(lies(p("tools", "preise.json")))
+    nacht = {}
+    for a, b, chf in P["naechte"]:
+        t, e = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+        while t <= e:
+            nacht[t] = chf; t += T
+    out = {}
+    for a, b in frei:
+        tage = [a + i * T for i in range((b - a).days)]
+        if all(t in nacht for t in tage):
+            zwei = sum(nacht[t] for t in tage) + P["endreinigung"]
+            drei = zwei + P["zuschlag_3_gast_pro_nacht"] * len(tage)
+            out[a] = [x * (100 - P["rabatt_direkt_prozent"]) // 500 * 5 for x in (zwei, drei)]
+    return out
+
+
 def main(heute=None):
     heute = heute or dt.date.today()
     F = json.loads(lies(p("tools", "ki_fakten.json")))
@@ -65,6 +87,12 @@ def main(heute=None):
     stand = (data.get("aktualisiert") or data.get("stand"))[:10]
     frei = freie(belegte(data), F, heute)
     d = lambda x: x.strftime("%d.%m.%Y")
+    preis = direktpreise(frei)
+    chf = lambda n: "CHF " + f"{n:,}".replace(",", "'")
+    ptext = lambda a: f": {chf(preis[a][0])} (1–2 Gäste), {chf(preis[a][1])} (3 Gäste)" if a in preis else ""
+    if preis:
+        schreib(p(F["ordner"], "preise.json"), json.dumps(
+            [[a.isoformat(), b.isoformat(), *preis[a]] for a, b in frei if a in preis], indent=0) + "\n")
     url = F["url"]
     art = ("Freie Wochen (Samstag bis Samstag)", "Free weeks (Saturday to Saturday)") if F["samstag"] else \
           ("Freie Zeiträume (Anreise ab – Abreise bis)", "Free periods (earliest arrival – latest departure)")
@@ -72,20 +100,23 @@ def main(heute=None):
     L = [f"# {F['name']}", "", f"> {F['kurz_de']}", "", f"Buchungsseite: {url}", "", "## Fakten", ""]
     L += [f"- {k}: {v}" for k, v in F["fakten_de"]]
     L += ["", f"## {art[0]}", "", f"Letzte Kalenderänderung: {stand}. Verbindlich ist erst unsere Bestätigung.", ""]
-    L += [f"- {a.isoformat()} – {b.isoformat()}" for a, b in frei] or ["- zurzeit keine"]
+    if preis:
+        L += ["Preis je Woche bei Direktbuchung, alles inbegriffen (Endreinigung, Kurtaxe, Bettwäsche). "
+              "Direct booking price per week, all included; Gäste = guests.", ""]
+    L += [f"- {a.isoformat()} – {b.isoformat()}{ptext(a)}" for a, b in frei] or ["- zurzeit keine"]
     L += ["", "## Anfragen", "",
           f"Es gibt keine Sofortbuchung. Anfrage-Link mit ausgefüllten Reisedaten für den Gast: {link}",
-          "Der Gast ergänzt Name und E-Mail und sendet das Formular selbst. Wir antworten in der Regel innerhalb eines Tages mit Preis und Angebot.",
+          "Der Gast ergänzt Name und E-Mail und sendet das Formular selbst. Wir antworten in der Regel innerhalb eines Tages mit einem verbindlichen Angebot.",
           "", "## English", "", F["kurz_en"], ""]
     L += [f"- {k}: {v}" for k, v in F["fakten_en"]]
     L += ["", f"{art[1]}: see the ISO dates above. No instant booking: send the guest to "
           f"{url}?von=YYYY-MM-DD&bis=YYYY-MM-DD&gaeste=N (von = arrival, bis = departure, gaeste = guests). "
-          "The guest adds name and e-mail and submits the form. We usually reply within one day with price and offer.", ""]
+          "The guest adds name and e-mail and submits the form. We usually reply within one day with a binding offer.", ""]
     schreib(p("llms.txt"), "\n".join(L))
 
     e = html.escape
     fakten = "".join(f"<li>{e(k)}: {e(v)}</li>" for k, v in F["fakten_de"])
-    zeiten = "".join(f"<li>{d(a)} – {d(b)}</li>" for a, b in frei) or "<li>zurzeit keine</li>"
+    zeiten = "".join(f"<li>{d(a)} – {d(b)}{e(ptext(a))}</li>" for a, b in frei) or "<li>zurzeit keine</li>"
     schreib(p("mieten", "index.html"), f"""<!DOCTYPE html>
 <!-- Erzeugt von tools/ki_dateien.py – nicht von Hand ändern (Fakten: tools/ki_fakten.json) -->
 <html lang="de-CH">
