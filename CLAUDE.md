@@ -11,3 +11,7 @@
 - `tools/ki_dateien.py` (gleich in beiden Repos) schreibt aus `tools/ki_fakten.json` und `belegung.json` die Dateien `llms.txt`, `mieten/index.html` und den Text zwischen den Marken `KI-FREI`/`KI-PREIS` der Startseite. Läuft im Workflow «Belegung aktualisieren». Diese Stellen nie von Hand ändern.
 - Ändern sich Fakten oder Preishinweise (`config.js`), auch `tools/ki_fakten.json` nachführen und das Skript laufen lassen.
 - Anfrage-Link mit Reisedaten: `?von=JJJJ-MM-TT&bis=JJJJ-MM-TT&gaeste=N` füllt nur das Formular, gesendet wird vom Gast. Nur für KI-Assistenten; Bertram gibt weiterhin `/mieten` ohne «?» weiter. Nie an Plattformgäste.
+
+## Google-Suche (30.12.2026)
+- Zielsuchen: «Ferienwohnung Pontresina von privat» bzw. «Unterkunft Männedorf von privat». Die Begriffe stehen bewusst in Titel, Beschreibung, Zeile über der H1, H1 und Gastgeber-Text (alle vier Sprachen) – beim Umformulieren erhalten.
+- In `#gallery` stehen 8 Fotos als normale Bilder für Google; `app.js` ersetzt sie sofort durch die Galerie. Ändern sich die ersten Fotos in `config.js`, auch dort und in den Strukturdaten (`image`) nachführen.
