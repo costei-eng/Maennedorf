@@ -19,3 +19,4 @@
 ## Buchungsprozess (Entscheid 01.01.2027)
 - `scripts/ical_to_json.py` erkennt neue und stornierte Aufenthalte und startet damit den Claude-Auftrag «Buchungen Männedorf (Cloud)» (Secret `CLAUDE_TOKEN`): `neu`, `storno`, `anreise` (Vortag, gemerkt in `aufenthalte.json`, Feld `anreise`). Claude führt Journal und Outlook-Kalender. Test: Workflow «Claude-Start testen». Gleich aufgebaut in Pontresina.
 - Öffentliches Repo: nie Gastnamen, Mailadressen oder Codes in Texten, Eingaben oder Protokollen.
+- Samira bekommt Buchung und Storno direkt über ihren eigenen ntfy-Kanal (Secret `NTFY_TOPIC_SAMIRA`), Bertram nur zur Info. Scheitert das, kommt bei Bertram wie früher der WhatsApp-Text. Test: Workflow «Meldung an Samira testen».

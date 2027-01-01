@@ -1,0 +1,21 @@
+name: Meldung an Samira testen
+# Von Hand starten: schickt eine Testmeldung auf das Handy von Samira (Secret NTFY_TOPIC_SAMIRA).
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NTFY_TOPIC_SAMIRA: ${{ secrets.NTFY_TOPIC_SAMIRA }}
+        run: |
+          python3 - <<'P'
+          import sys
+          sys.path.insert(0, "scripts")
+          import ical_to_json as i
+          ok = i.melden_samira("TEST Gartenstudio", "So sehen die Meldungen aus:\nBuchung Gartenstudio: 17.07.-24.07.2027\nBitte um Reinigung am Montag, 26.07.2027")
+          sys.exit(0 if ok else 1)
+          P

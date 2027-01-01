@@ -186,6 +186,25 @@ def melden(titel, text, klick=SEITE):
         print(f"Push nicht gesendet ({type(exc).__name__})")
 
 
+def melden_samira(titel, text):
+    """Meldung direkt aufs Handy von Samira (Secret NTFY_TOPIC_SAMIRA). True = angenommen.
+    Ohne Kanal oder bei einem Fehler False, dann bekommt Bertram wie bisher den WhatsApp-Text."""
+    thema = os.environ.get("NTFY_TOPIC_SAMIRA", "").strip()
+    if not thema:
+        return False
+    daten = {"topic": thema, "title": titel, "message": text, "tags": ["broom"]}
+    req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(daten).encode("utf-8"), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as antwort:
+            antwort.read()
+        print("Meldung an Samira gesendet")
+        return True
+    except Exception as exc:  # Kanalname nie ausgeben
+        print(f"Meldung an Samira NICHT gesendet ({type(exc).__name__} {getattr(exc, 'code', '')})")
+        return False
+
+
 def claude_starten(anlass, an, ab):
     """Startet den Claude-Auftrag «Buchungen Männedorf» (Journal, Kalender). Nur Anlass und Daten, keine Namen.
     True = gestartet. Ohne Schlüssel (Secret CLAUDE_TOKEN) passiert nichts."""
@@ -270,14 +289,20 @@ def write_aufenthalte(stays, puffer, today):
             if claude and a["an"] >= today.isoformat():
                 claude_starten("neu", a["an"], a["ab"])
             text = f"Buchung Gartenstudio: {d(a['an'])}-{dy(a['ab'])}\nBitte um Reinigung am {tag(a['reinigung'])}"
-            melden("Neue Buchung Maennedorf - an Samira weiterleiten", text, wa_link(text))
+            if melden_samira("Neue Buchung Gartenstudio", text):
+                melden("Neue Buchung Maennedorf - Samira ist informiert", text)
+            else:
+                melden("Neue Buchung Maennedorf - an Samira weiterleiten", text, wa_link(text))
     for a in storno:
         if (a["an"], a["ab"]) in alte:
             if claude:
                 claude_starten("storno", a["an"], a["ab"])
             r = reinigung_samira(dt.date.fromisoformat(a["ab"])).isoformat()
             text = f"Storno Gartenstudio: {d(a['an'])}-{dy(a['ab'])}\nDie Reinigung am {tag(r)} entfällt"
-            melden("Storno Maennedorf - an Samira weiterleiten", text, wa_link(text))
+            if melden_samira("Storno Gartenstudio", text):
+                melden("Storno Maennedorf - Samira ist informiert", text)
+            else:
+                melden("Storno Maennedorf - an Samira weiterleiten", text, wa_link(text))
 
 
 def main(sources):
