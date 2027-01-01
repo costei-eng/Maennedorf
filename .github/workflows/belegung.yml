@@ -25,6 +25,8 @@ jobs:
           ICAL_AIRBNB: ${{ secrets.ICAL_AIRBNB }}
           ICAL_BOOKING: ${{ secrets.ICAL_BOOKING }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CLAUDE_TOKEN: ${{ secrets.CLAUDE_TOKEN }}
+          CLAUDE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01F4NK9FiinfezEYR5xmYG5E/fire
           DIAGNOSE: ${{ github.event.inputs.diagnose }}
         run: python3 scripts/ical_to_json.py
       - name: Freie Zeiten für KI-Assistenten (llms.txt, mieten, Startseite)

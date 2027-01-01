@@ -15,3 +15,7 @@
 ## Google-Suche (30.12.2026)
 - Zielsuchen: «Ferienwohnung Pontresina von privat» bzw. «Unterkunft Männedorf von privat». Die Begriffe stehen bewusst in Titel, Beschreibung, Zeile über der H1, H1 und Gastgeber-Text (alle vier Sprachen) – beim Umformulieren erhalten.
 - In `#gallery` stehen 8 Fotos als normale Bilder für Google; `app.js` ersetzt sie sofort durch die Galerie. Ändern sich die ersten Fotos in `config.js`, auch dort und in den Strukturdaten (`image`) nachführen.
+
+## Buchungsprozess (Entscheid 01.01.2027)
+- `scripts/ical_to_json.py` erkennt neue und stornierte Aufenthalte und startet damit den Claude-Auftrag «Buchungen Männedorf (Cloud)» (Secret `CLAUDE_TOKEN`): `neu`, `storno`, `anreise` (Vortag, gemerkt in `aufenthalte.json`, Feld `anreise`). Claude führt Journal und Outlook-Kalender. Test: Workflow «Claude-Start testen». Gleich aufgebaut in Pontresina.
+- Öffentliches Repo: nie Gastnamen, Mailadressen oder Codes in Texten, Eingaben oder Protokollen.
