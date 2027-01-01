@@ -205,40 +205,6 @@ def melden_samira(titel, text):
         return False
 
 
-def claude_starten(anlass, an, ab):
-    """Startet den Claude-Auftrag «Buchungen Männedorf» (Journal, Kalender). Nur Anlass und Daten, keine Namen.
-    True = gestartet. Ohne Schlüssel (Secret CLAUDE_TOKEN) passiert nichts."""
-    token, url = os.environ.get("CLAUDE_TOKEN", "").strip(), os.environ.get("CLAUDE_URL", "").strip()
-    if not token or not url:
-        print(f"Claude nicht gestartet ({anlass}): kein Schlüssel hinterlegt")
-        return False
-    text = f"ANLASS={anlass} OBJEKT=Maennedorf ANREISE={an} ABREISE={ab}"
-    req = urllib.request.Request(url, method="POST", data=json.dumps({"text": text}).encode("utf-8"),
-                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                                          "anthropic-version": "2023-06-01",
-                                          "anthropic-beta": "experimental-cc-routine-2026-04-01"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as antwort:
-            antwort.read()
-        print(f"Claude gestartet: {text}")
-        return True
-    except Exception as exc:  # Token und Adresse nie ausgeben
-        print(f"Claude NICHT gestartet ({anlass}): {type(exc).__name__} {getattr(exc, 'code', '')}")
-        melden("Maennedorf: Claude-Start fehlgeschlagen",
-               f"{anlass} {an} bis {ab}. Bitte in Claude «Buchungen Männedorf prüfen» schreiben.")
-        return False
-
-
-def anreisen_starten(neu, alte, today):
-    """Am Vortag der Anreise Check-in und Gastdaten übernehmen (Anreiseinfos gehen 2 Tage vorher raus).
-    Feld «anreise» = schon gestartet. Scheitert der Start, versucht es der nächste Lauf bis zum Anreisetag."""
-    for a in neu:
-        fertig = (alte.get((a["an"], a["ab"])) or {}).get("anreise")
-        tage = (dt.date.fromisoformat(a["an"]) - today).days
-        if fertig or (tage in (0, 1) and claude_starten("anreise", a["an"], a["ab"])):
-            a["anreise"] = True
-
-
 def write_aufenthalte(stays, puffer, today):
     """aufenthalte.json für reinigung.html (WhatsApp an Samira) + Push bei neu/storniert.
     Nur Daten, keine Namen. Erster Lauf = Ausgangslage ohne Meldung."""
@@ -268,8 +234,6 @@ def write_aufenthalte(stays, puffer, today):
               if k not in keys and dt.date.fromisoformat(a["an"]) > today]
     storno += [a for a in (alt or {}).get("storniert", []) if (a["an"], a["ab"]) not in keys and a["seit"] >= grenze]
     storno = list({(a["an"], a["ab"]): a for a in storno}.values())
-    if alt is not None:
-        anreisen_starten(neu, alte, today)
     if alt and alt.get("aufenthalte") == neu and alt.get("storniert") == storno:
         return
     with open(OUT_AUF, "w", encoding="utf-8") as f:
@@ -279,15 +243,8 @@ def write_aufenthalte(stays, puffer, today):
     d = lambda x: dt.date.fromisoformat(x).strftime("%d.%m.")
     dy = lambda x: dt.date.fromisoformat(x).strftime("%d.%m.%Y")
     tag = lambda x: f"{WT[dt.date.fromisoformat(x).weekday()]}, {dy(x)}"
-    # Viele Änderungen auf einmal sehen nach Kalender-Umstellung aus: Claude dann nicht starten
-    aenderungen = [k for k in keys if k not in alte] + [a for a in storno if (a["an"], a["ab"]) in alte]
-    claude = len(aenderungen) <= 2
-    if not claude:
-        print("Claude nicht gestartet: viele Kalenderänderungen auf einmal")
     for a in neu:
         if (a["an"], a["ab"]) not in alte:
-            if claude and a["an"] >= today.isoformat():
-                claude_starten("neu", a["an"], a["ab"])
             text = f"Buchung Gartenstudio: {d(a['an'])}-{dy(a['ab'])}\nBitte um Reinigung am {tag(a['reinigung'])}"
             if melden_samira("Neue Buchung Gartenstudio", text):
                 melden("Neue Buchung Maennedorf - Samira ist informiert", text)
@@ -295,8 +252,6 @@ def write_aufenthalte(stays, puffer, today):
                 melden("Neue Buchung Maennedorf - an Samira weiterleiten", text, wa_link(text))
     for a in storno:
         if (a["an"], a["ab"]) in alte:
-            if claude:
-                claude_starten("storno", a["an"], a["ab"])
             r = reinigung_samira(dt.date.fromisoformat(a["ab"])).isoformat()
             text = f"Storno Gartenstudio: {d(a['an'])}-{dy(a['ab'])}\nDie Reinigung am {tag(r)} entfällt"
             if melden_samira("Storno Gartenstudio", text):

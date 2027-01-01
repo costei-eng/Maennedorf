@@ -17,6 +17,6 @@
 - In `#gallery` stehen 8 Fotos als normale Bilder für Google; `app.js` ersetzt sie sofort durch die Galerie. Ändern sich die ersten Fotos in `config.js`, auch dort und in den Strukturdaten (`image`) nachführen.
 
 ## Buchungsprozess (Entscheid 01.01.2027)
-- `scripts/ical_to_json.py` erkennt neue und stornierte Aufenthalte und startet damit den Claude-Auftrag «Buchungen Männedorf (Cloud)» (Secret `CLAUDE_TOKEN`): `neu`, `storno`, `anreise` (Vortag, gemerkt in `aufenthalte.json`, Feld `anreise`). Claude führt Journal und Outlook-Kalender. Test: Workflow «Claude-Start testen». Gleich aufgebaut in Pontresina.
+- `scripts/ical_to_json.py` erkennt neue und stornierte Aufenthalte, meldet sie Samira und schreibt `aufenthalte.json`. Den Claude-Auftrag (Journal, Outlook-Kalender) startet das Repo Pontresina-, das diese Datei liest (`.github/scripts/maennedorf.py`). Aufbau der Datei darum nicht ändern.
 - Öffentliches Repo: nie Gastnamen, Mailadressen oder Codes in Texten, Eingaben oder Protokollen.
 - Samira bekommt Buchung und Storno direkt über ihren eigenen ntfy-Kanal (Secret `NTFY_TOPIC_SAMIRA`), Bertram nur zur Info. Scheitert das, kommt bei Bertram wie früher der WhatsApp-Text. Test: Workflow «Meldung an Samira testen».
