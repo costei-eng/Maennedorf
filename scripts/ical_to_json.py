@@ -62,11 +62,13 @@ def merge(ranges):
     return out
 
 
-def is_stay(start, end, today):
+def is_stay(start, end, today, summary=""):
     """Alle Belegungen zählen (auch private und manuell gesperrte Buchungen).
     Ausgenommen: der automatische Sperrtag am Ende des Airbnb-Buchungsfensters (ca. 1 Jahr voraus)
-    und sehr lange Sperren (> 60 Nächte)."""
-    return (start - today).days < 330 and (end - start).days <= 60
+    und sehr lange Sperren (> 60 Nächte). Echte Airbnb-Buchungen («Reserved») zählen in jeder Länge
+    (01.01.2027: Langzeitbuchung 31.01.–31.05. fehlte sonst in Reinigung und Meldung)."""
+    lang_ok = summary.strip().lower().startswith("reserved")
+    return (start - today).days < 330 and ((end - start).days <= 60 or lang_ok)
 
 
 def reinigungstag(abreise):
@@ -150,8 +152,8 @@ def puffertage(ranges, today):
     """Nach jedem Aufenthalt (mind. 2 Nächte) die Nacht ab dem Abreisetag sperren, damit die
     Reinigung Zeit hat. Eintägige Sperren erzeugen keinen Puffer – so kann ein importierter
     Puffertag nie einen weiteren Puffer auslösen (Mindestaufenthalt ist 2 Nächte)."""
-    return sorted({(e, reinigungstag(e)) for s, e, *_ in ranges
-                   if (e - s).days >= 2 and e >= today and is_stay(s, e, today)})
+    return sorted({(r[1], reinigungstag(r[1])) for r in ranges
+                   if (r[1] - r[0]).days >= 2 and r[1] >= today and is_stay(r[0], r[1], today, *r[2:3])})
 
 
 def write_puffer(puffer):
@@ -264,7 +266,7 @@ def main(sources):
     if ok == len(sources):  # nur mit allen Quellen, sonst würden Puffertage fälschlich frei
         write_puffer(puffer)
     pset = set(puffer)
-    raw = [(r[0], r[1]) for r in ranges if is_stay(r[0], r[1], today)
+    raw = [(r[0], r[1]) for r in ranges if is_stay(r[0], r[1], today, r[2])
            and (r[0], r[1]) not in pset  # zurückimportierte Puffertage sind keine Buchung
            and not (r[0] <= today and (r[1] - r[0]).days <= 1)]
     stays = [tuple(x) for x in merge(raw)]
