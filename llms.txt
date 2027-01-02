@@ -26,13 +26,13 @@ Buchungsseite: https://maennedorf.aava.ch/
 
 ## Freie Zeiträume (Anreise ab – Abreise bis)
 
-Letzte Kalenderänderung: 2027-01-01. Verbindlich ist erst unsere Bestätigung.
+Letzte Kalenderänderung: 2027-01-02. Verbindlich ist erst unsere Bestätigung.
 
 - 2027-01-07 – 2027-01-27
 - 2027-01-28 – 2027-01-31
 - 2027-05-31 – 2027-07-17
 - 2027-07-24 – 2027-09-17
-- 2027-09-19 – 2027-10-28
+- 2027-09-19 – 2027-10-29
 
 ## Anfragen
 
